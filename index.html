@@ -511,5 +511,109 @@
   renderAll();
 })();
 </script>
+  <script>
+(function upgradeToRealisticCSGOStyle() {
+  // Реалистичный 3D-шаблон тактического металлического кейса CS:GO с перспективой, замками и гравировкой
+  function makeRealisticCaseSVG(bodyGrad1, bodyGrad2, trimColor, glowColor, emblemSvg) {
+    const uid = 'g' + Math.random().toString(36).slice(2, 7);
+    return '<svg viewBox="0 0 120 96" width="110" height="88" style="filter:drop-shadow(0 8px 10px rgba(0,0,0,0.75))">' +
+      '<defs>' +
+        '<linearGradient id="' + uid + 'a" x1="0" y1="0" x2="1" y2="1">' +
+          '<stop offset="0%" stop-color="' + bodyGrad1 + '"/>' +
+          '<stop offset="100%" stop-color="' + bodyGrad2 + '"/>' +
+        '</linearGradient>' +
+        '<linearGradient id="' + uid + 'm" x1="0" y1="0" x2="0" y2="1">' +
+          '<stop offset="0%" stop-color="#64748b"/>' +
+          '<stop offset="50%" stop-color="#1e293b"/>' +
+          '<stop offset="100%" stop-color="#0f172a"/>' +
+        '</linearGradient>' +
+      '</defs>' +
+      // Верхняя тактическая ручка
+      '<path d="M44,18 L44,11 Q44,8 48,8 L72,8 Q76,8 76,11 L76,18" fill="none" stroke="#475569" stroke-width="4" stroke-linejoin="round"/>' +
+      // Перспективная крышка кейса (3D-верх)
+      '<polygon points="18,22 102,22 112,34 8,34" fill="url(#' + uid + 'm)" stroke="' + trimColor + '" stroke-width="1.5"/>' +
+      // Основной бронированный корпус
+      '<rect x="8" y="34" width="104" height="52" rx="6" fill="url(#' + uid + 'a)" stroke="' + trimColor + '" stroke-width="2"/>' +
+      // Горизонтальные рёбра жёсткости CS:GO
+      '<line x1="12" y1="45" x2="108" y2="45" stroke="rgba(0,0,0,0.55)" stroke-width="2.5"/>' +
+      '<line x1="12" y1="75" x2="108" y2="75" stroke="rgba(0,0,0,0.55)" stroke-width="2.5"/>' +
+      // Боковые стальные накладки и заклёпки
+      '<rect x="8" y="34" width="11" height="52" rx="3" fill="url(#' + uid + 'm)" stroke="#334155" stroke-width="1"/>' +
+      '<rect x="101" y="34" width="11" height="52" rx="3" fill="url(#' + uid + 'm)" stroke="#334155" stroke-width="1"/>' +
+      // Две металлические защёлки спереди
+      '<rect x="26" y="29" width="10" height="14" rx="2" fill="#94a3b8" stroke="#0f172a" stroke-width="1.5"/>' +
+      '<rect x="84" y="29" width="10" height="14" rx="2" fill="#94a3b8" stroke="#0f172a" stroke-width="1.5"/>' +
+      // Неоновая щель замка по центру
+      '<rect x="38" y="33" width="44" height="2.5" fill="' + glowColor + '"/>' +
+      // Центральный медальон с гравировкой кейса
+      '<circle cx="60" cy="60" r="16" fill="#090d16" stroke="' + trimColor + '" stroke-width="2"/>' +
+      emblemSvg +
+    '</svg>';
+  }
+
+  const REAL_ARTS = {
+    free: makeRealisticCaseSVG('#1f2937', '#0f172a', '#22c55e', '#4ade80', '<text x="60" y="64" text-anchor="middle" fill="#4ade80" font-size="11" font-weight="900" font-family="monospace">24H</text>'),
+    bear: makeRealisticCaseSVG('#27272a', '#09090b', '#38bdf8', '#38bdf8', '<path d="M51,55 L54,66 M60,53 L60,67 M69,55 L66,66" stroke="#38bdf8" stroke-width="2.8" stroke-linecap="round"/>'),
+    goat: makeRealisticCaseSVG('#1e293b', '#020617', '#60a5fa', '#93c5fd', '<polygon points="60,48 69,60 60,72 51,60" fill="none" stroke="#93c5fd" stroke-width="2.3"/><circle cx="60" cy="60" r="3" fill="#93c5fd"/>'),
+    pine: makeRealisticCaseSVG('#14532d', '#052e16', '#34d399', '#6ee7b7', '<polygon points="60,48 63,56 71,56 65,61 67,69 60,64 53,69 55,61 49,56 57,56" fill="#34d399"/>'),
+    santa: makeRealisticCaseSVG('#450a0a', '#1c0505', '#ef4444', '#f87171', '<path d="M52,52 L68,68 M68,52 L52,68" stroke="#ef4444" stroke-width="3" stroke-linecap="round"/>'),
+    dragon: makeRealisticCaseSVG('#422006', '#1c1002', '#f59e0b', '#fbbf24', '<path d="M53,66 Q52,52 64,52 Q68,58 60,62 L67,67" fill="none" stroke="#fbbf24" stroke-width="2.5" stroke-linecap="round"/>'),
+    diamond: makeRealisticCaseSVG('#0c4a6e', '#082f49', '#38bdf8', '#7dd3fc', '<polygon points="54,53 66,53 70,59 60,69 50,59" fill="#38bdf8"/>'),
+    mythic: makeRealisticCaseSVG('#713f12', '#271503', '#fde047', '#fef08a', '<polygon points="51,66 51,54 56,59 60,52 64,59 69,54 69,66" fill="#fde047"/>')
+  };
+
+  // Реалистичные иконки скинов CS:GO вместо детских смайликов
+  function getSkinIcon(rarity, val) {
+    if (rarity === 'gold') {
+      // Керамбит Fade / Gold
+      return '<svg viewBox="0 0 64 48" width="54" height="40"><path d="M12,36 Q24,10 52,14 Q42,24 26,28 L20,38 Z" fill="url(#goldBlade)" stroke="#fef08a" stroke-width="1.5"/><circle cx="15" cy="37" r="5" fill="#1e293b" stroke="#fbbf24" stroke-width="2"/><defs><linearGradient id="goldBlade" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fde047"/><stop offset="50%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#b45309"/></linearGradient></defs></svg>';
+    }
+    if (rarity === 'red') {
+      // Снайперская винтовка AWP Covert
+      return '<svg viewBox="0 0 64 48" width="54" height="40"><rect x="6" y="22" width="44" height="6" rx="2" fill="#ef4444"/><rect x="48" y="23" width="12" height="3" fill="#94a3b8"/><rect x="20" y="16" width="16" height="4" rx="1.5" fill="#1e293b" stroke="#fca5a5" stroke-width="1"/><polygon points="10,28 22,28 18,36 8,36" fill="#991b1b"/></svg>';
+    }
+    if (rarity === 'pink') {
+      // Штурмовая винтовка AK-47 Classified
+      return '<svg viewBox="0 0 64 48" width="54" height="40"><rect x="10" y="21" width="40" height="6" rx="2" fill="#ec4899"/><path d="M28,27 Q31,36 35,38 L39,36 Q35,31 33,27 Z" fill="#1e293b"/><polygon points="8,27 18,27 14,35 6,35" fill="#9d174d"/></svg>';
+    }
+    if (rarity === 'purple') {
+      // Пистолет Desert Eagle Restricted
+      return '<svg viewBox="0 0 64 48" width="54" height="40"><rect x="16" y="16" width="32" height="9" rx="2" fill="#a855f7"/><polygon points="18,25 27,25 24,38 15,38" fill="#581c87"/></svg>';
+    }
+    // Синий тактический жетон / слиток Stars Mil-Spec
+    return '<svg viewBox="0 0 64 48" width="54" height="40"><polygon points="32,8 38,20 52,22 42,31 44,44 32,37 20,44 22,31 12,22 26,20" fill="#3b82f6" stroke="#93c5fd" stroke-width="1.5"/></svg>';
+  }
+
+  // Подменяем отрисовку кейсов, рулетки и инвентаря на реалистичную графику
+  const origOpenCase = window.openCase;
+  setInterval(function() {
+    const cards = document.querySelectorAll('#casesGrid .case-card');
+    const keys = ['free', 'bear', 'goat', 'pine', 'santa', 'dragon', 'diamond', 'mythic'];
+    cards.forEach(function(card, idx) {
+      const artBox = card.querySelector('.case-art');
+      if (artBox && !artBox.dataset.realDone && keys[idx]) {
+        artBox.dataset.realDone = '1';
+        artBox.innerHTML = REAL_ARTS[keys[idx]];
+      }
+    });
+
+    // Заменяем смайлики в рулетке, содержимом кейса и инвентаре на реалистичные скины CS:GO
+    document.querySelectorAll('.r-item, #caseDropsGrid .case-card, #invGrid .case-card').forEach(function(el) {
+      if (el.dataset.realSkinDone) return;
+      const border = el.style.borderBottomColor || '';
+      let r = 'blue';
+      if (border.includes('234, 179') || border.includes('eab308')) r = 'gold';
+      else if (border.includes('239, 68') || border.includes('ef4444')) r = 'red';
+      else if (border.includes('236, 72') || border.includes('ec4899')) r = 'pink';
+      else if (border.includes('168, 85') || border.includes('a855f7')) r = 'purple';
+      const firstDiv = el.firstElementChild;
+      if (firstDiv && firstDiv.textContent.trim().length <= 4) {
+        el.dataset.realSkinDone = '1';
+        firstDiv.innerHTML = getSkinIcon(r);
+      }
+    });
+  }, 150);
+})();
+</script>
 </body>
 </html>
