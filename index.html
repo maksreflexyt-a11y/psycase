@@ -548,5 +548,28 @@
   renderAll();
 })();
 </script>
+  <script>
+(function forceSplashFinish() {
+  let p = 0;
+  const t = setInterval(function() {
+    p += 25;
+    if (p > 100) p = 100;
+    const f = document.getElementById('splashFill');
+    const s = document.getElementById('splashStatus');
+    const b = document.getElementById('splashEnterBtn');
+    if (f) f.style.width = p + '%';
+    if (s) s.textContent = p < 100 ? ('Подготовка зимних подарков... ' + p + '%') : 'Готово к открытию! 100%';
+    if (p >= 100) {
+      if (b) b.style.display = 'inline-block';
+      clearInterval(t);
+    }
+  }, 150);
+  window.enterGame = function() {
+    const sp = document.getElementById('splashScreen');
+    if (sp) sp.style.display = 'none';
+  };
+})();
+</script>
 </body>
 </html>
+
