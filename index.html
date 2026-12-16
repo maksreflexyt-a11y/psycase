@@ -1185,5 +1185,295 @@
   }
 })();
 </script>
+  <script>
+(function rescueCasesEngine() {
+  if (window.__casesRescued) return;
+  window.__casesRescued = true;
+
+  const KEY = 'psycase_chars_v3';
+  const loadSt = () => JSON.parse(localStorage.getItem(KEY) || 'null') || { bal: 0, lastFreeTs: 0, lastWheelTs: 0, inv: [], tickets: {}, usedCodes: [] };
+  const saveSt = s => localStorage.setItem(KEY, JSON.stringify(s));
+
+  const SVGS = {
+    flake: '<svg viewBox="0 0 64 56" width="54" height="48"><polygon points="32,6 42,18 56,18 46,28 56,38 42,38 32,50 22,38 8,38 18,28 8,18 22,18" fill="#38bdf8" stroke="#bae6fd" stroke-width="1.8"/><circle cx="32" cy="28" r="7" fill="#fff"/></svg>',
+    candy: '<svg viewBox="0 0 64 56" width="54" height="48"><rect x="30" y="28" width="4" height="22" rx="2" fill="#f8fafc"/><circle cx="32" cy="22" r="15" fill="#ec4899" stroke="#fbcfe8" stroke-width="2"/><path d="M32,22 m-10,0 a10,10 0 1,0 20,0 a6,6 0 1,0 -12,0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>',
+    star: '<svg viewBox="0 0 64 56" width="54" height="48"><polygon points="32,6 39,20 54,22 43,33 46,48 32,41 18,48 21,33 10,22 25,20" fill="#fbbf24" stroke="#fef9c3" stroke-width="1.5"/></svg>',
+    cake: '<svg viewBox="0 0 64 56" width="54" height="48"><rect x="14" y="26" width="36" height="20" rx="5" fill="#f43f5e" stroke="#fecdd3" stroke-width="1.8"/><path d="M14,32 Q23,38 32,32 Q41,38 50,32" fill="none" stroke="#fff" stroke-width="3"/><circle cx="32" cy="18" r="5" fill="#ef4444"/></svg>',
+    bear: '<svg viewBox="0 0 64 56" width="56" height="50"><circle cx="20" cy="16" r="7" fill="#b45309" stroke="#fde047" stroke-width="1.5"/><circle cx="44" cy="16" r="7" fill="#b45309" stroke="#fde047" stroke-width="1.5"/><circle cx="32" cy="28" r="16" fill="#d97706" stroke="#fbbf24" stroke-width="1.8"/><ellipse cx="32" cy="32" rx="7" ry="5.5" fill="#fef3c7"/><circle cx="27" cy="25" r="2" fill="#0f172a"/><circle cx="37" cy="25" r="2" fill="#0f172a"/><path d="M21,41 Q32,46 43,41 L45,48 Q32,52 19,48 Z" fill="#ef4444" stroke="#fff" stroke-width="1.2"/></svg>',
+    globe: '<svg viewBox="0 0 64 56" width="54" height="48"><circle cx="32" cy="25" r="18" fill="#0284c7" stroke="#bae6fd" stroke-width="2"/><polygon points="32,13 24,29 40,29" fill="#4ade80"/><rect x="20" y="41" width="24" height="7" rx="3" fill="#b45309" stroke="#fbbf24" stroke-width="1.5"/></svg>',
+    rose: '<svg viewBox="0 0 64 56" width="54" height="48"><rect x="30" y="28" width="4" height="22" fill="#16a34a"/><circle cx="32" cy="20" r="13" fill="#e11d48" stroke="#fda4af" stroke-width="1.8"/><path d="M25,20 Q32,12 39,20 Q32,27 25,20" fill="none" stroke="#ffe4e6" stroke-width="2"/></svg>',
+    lantern: '<svg viewBox="0 0 64 56" width="54" height="48"><rect x="22" y="16" width="20" height="26" rx="5" fill="#f59e0b" stroke="#fef08a" stroke-width="2"/><circle cx="32" cy="29" r="7" fill="#fffbeb"/><path d="M26,16 L32,9 L38,16 M24,42 L40,42" stroke="#b45309" stroke-width="3"/></svg>',
+    heart: '<svg viewBox="0 0 64 56" width="54" height="48"><path d="M32,47 C14,35 10,20 20,13 C26,9 32,15 32,18 C32,15 38,9 44,13 C54,20 50,35 32,47 Z" fill="#ec4899" stroke="#fbcfe8" stroke-width="2"/></svg>',
+    ring: '<svg viewBox="0 0 64 56" width="54" height="48"><circle cx="32" cy="34" r="13" fill="none" stroke="#fbbf24" stroke-width="5"/><polygon points="32,7 41,18 32,25 23,18" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1.5"/></svg>',
+    crystal: '<svg viewBox="0 0 64 56" width="54" height="48"><polygon points="32,5 48,22 40,49 24,49 16,22" fill="#06b6d4" stroke="#cffafe" stroke-width="2"/><polygon points="32,5 40,22 32,49 24,22" fill="#67e8f9"/></svg>',
+    fireHeart: '<svg viewBox="0 0 64 56" width="54" height="48"><path d="M32,48 C13,35 9,19 20,12 C26,8 32,14 32,17 C32,14 38,8 44,12 C55,19 51,35 32,48 Z" fill="#ef4444" stroke="#fde047" stroke-width="2"/></svg>',
+    shard: '<svg viewBox="0 0 64 56" width="54" height="48"><polygon points="32,6 46,24 38,48 26,48 18,24" fill="#a855f7" stroke="#f3e8ff" stroke-width="2"/><polygon points="32,6 38,24 32,48 26,24" fill="#d8b4fe"/></svg>',
+    phoenix: '<svg viewBox="0 0 64 56" width="54" height="48"><path d="M12,24 Q24,14 32,26 Q40,14 52,24 Q42,36 32,48 Q22,36 12,24 Z" fill="#38bdf8" stroke="#e0f2fe" stroke-width="2"/><circle cx="32" cy="22" r="5" fill="#fde047"/></svg>',
+    dragon: '<svg viewBox="0 0 64 56" width="54" height="48"><path d="M16,44 Q20,16 38,18 Q50,20 48,34 Q39,28 33,38 Q42,42 38,48 L18,48 Z" fill="#f59e0b" stroke="#fef08a" stroke-width="2"/><polygon points="30,18 24,8 35,14" fill="#ef4444"/><circle cx="39" cy="25" r="2.5" fill="#38bdf8"/></svg>'
+  };
+
+  const CASES = [
+    { id: 'free', name: 'Морозный Страж 24ч', img: 'case1', price: 0, rCls: 'r-common', badge: 'ОБЫЧНЫЙ', bCol: '#cbd5e1', drops: [
+      { name: 'Снежинка (1 ⭐)', val: 1, col: '#94a3b8', rName: 'Обычный', w: 58, icon: 'flake' },
+      { name: 'Леденец (2 ⭐)', val: 2, col: '#3b82f6', rName: 'Редкий', w: 27, icon: 'candy' },
+      { name: 'Звёздочка (3 ⭐)', val: 3, col: '#a855f7', rName: 'Эпик', w: 11, icon: 'star' },
+      { name: 'Сладкий Тортик (5 ⭐)', val: 5, col: '#ec4899', rName: 'Мифик', w: 3.5, icon: 'cake' },
+      { name: 'Плюшевый Мишка (15 ⭐)', val: 15, col: '#eab308', rName: 'Легендарный', w: 0.5, icon: 'bear' }
+    ]},
+    { id: 'golem', name: 'Ледяной Голем', img: 'case2', price: 25, rCls: 'r-rare', badge: 'РЕДКИЙ', bCol: '#60a5fa', drops: [
+      { name: 'Леденец (10 ⭐)', val: 10, col: '#94a3b8', rName: 'Обычный', w: 54, icon: 'candy' },
+      { name: 'Плюшевый Мишка (15 ⭐)', val: 15, col: '#3b82f6', rName: 'Редкий', w: 28, icon: 'bear' },
+      { name: 'Снежный Шар (25 ⭐)', val: 25, col: '#a855f7', rName: 'Эпик', w: 14, icon: 'globe' },
+      { name: 'Букет Роз (50 ⭐)', val: 50, col: '#ef4444', rName: 'Мифик', w: 3.3, icon: 'rose' },
+      { name: 'Хрустальный Фонарь (100 ⭐)', val: 100, col: '#eab308', rName: 'Легендарный', w: 0.7, icon: 'lantern' }
+    ]},
+    { id: 'elf', name: 'Эльфийка Леса', img: 'case3', price: 50, rCls: 'r-epic', badge: 'ЭПИК', bCol: '#c084fc', drops: [
+      { name: 'Снежный Шар (20 ⭐)', val: 20, col: '#94a3b8', rName: 'Обычный', w: 54, icon: 'globe' },
+      { name: 'Букет Роз (35 ⭐)', val: 35, col: '#3b82f6', rName: 'Редкий', w: 28, icon: 'rose' },
+      { name: 'Сердце Любви (50 ⭐)', val: 50, col: '#a855f7', rName: 'Эпик', w: 15, icon: 'heart' },
+      { name: 'Хрустальный Фонарь (100 ⭐)', val: 100, col: '#ef4444', rName: 'Мифик', w: 2.5, icon: 'lantern' },
+      { name: 'NFT Кольцо Снега (150 ⭐)', val: 150, col: '#eab308', rName: 'Аркана NFT', w: 0.5, icon: 'ring' }
+    ]},
+    { id: 'capricorn', name: 'Огненный Козерог', img: 'case4', price: 100, rCls: 'r-mythic', badge: 'МИФИК', bCol: '#f472b6', drops: [
+      { name: 'Букет Роз (45 ⭐)', val: 45, col: '#94a3b8', rName: 'Обычный', w: 55, icon: 'rose' },
+      { name: 'Сердце Любви (70 ⭐)', val: 70, col: '#3b82f6', rName: 'Редкий', w: 28, icon: 'heart' },
+      { name: 'Хрустальный Фонарь (100 ⭐)', val: 100, col: '#a855f7', rName: 'Эпик', w: 14.4, icon: 'lantern' },
+      { name: 'NFT Кольцо Снега (150 ⭐)', val: 150, col: '#ef4444', rName: 'Легендарный NFT', w: 2.2, icon: 'ring' },
+      { name: 'NFT Звёздный Кристалл (250 ⭐)', val: 250, col: '#eab308', rName: 'Аркана NFT', w: 0.4, icon: 'crystal' }
+    ]},
+    { id: 'blizzard', name: 'Повелитель Вьюги', img: 'case5', price: 200, rCls: 'r-mythic', badge: 'МИФИК+', bCol: '#34d399', drops: [
+      { name: 'Хрустальный Фонарь (85 ⭐)', val: 85, col: '#94a3b8', rName: 'Обычный', w: 55, icon: 'lantern' },
+      { name: 'NFT Кольцо Снега (150 ⭐)', val: 150, col: '#3b82f6', rName: 'Редкий NFT', w: 28, icon: 'ring' },
+      { name: 'NFT Звёздный Кристалл (220 ⭐)', val: 220, col: '#a855f7', rName: 'Эпик NFT', w: 14.9, icon: 'crystal' },
+      { name: 'NFT Сердце Огня (300 ⭐)', val: 300, col: '#ef4444', rName: 'Легендарный NFT', w: 1.8, icon: 'fireHeart' },
+      { name: 'NFT Осколок Астрала (400 ⭐)', val: 400, col: '#eab308', rName: 'Аркана NFT', w: 0.3, icon: 'shard' }
+    ]},
+    { id: 'king', name: 'Добрый Санта', img: 'case6', price: 350, rCls: 'r-legend', badge: 'ЛЕГЕНДАРНЫЙ', bCol: '#f87171', drops: [
+      { name: 'NFT Кольцо Огня (150 ⭐)', val: 150, col: '#94a3b8', rName: 'Обычный NFT', w: 55, icon: 'ring' },
+      { name: 'NFT Звёздный Кристалл (230 ⭐)', val: 230, col: '#3b82f6', rName: 'Редкий NFT', w: 28, icon: 'crystal' },
+      { name: 'NFT Сердце Огня (350 ⭐)', val: 350, col: '#a855f7', rName: 'Эпик NFT', w: 15.25, icon: 'fireHeart' },
+      { name: 'NFT Осколок Астрала (450 ⭐)', val: 450, col: '#ef4444', rName: 'Легендарный NFT', w: 1.5, icon: 'shard' },
+      { name: 'NFT Ледяной Феникс (550 ⭐)', val: 550, col: '#eab308', rName: 'Аркана NFT', w: 0.25, icon: 'phoenix' }
+    ]},
+    { id: 'krampus', name: 'Демон Крампус', img: 'case7', price: 500, rCls: 'r-arcana', badge: 'АРКАНА', bCol: '#fbbf24', drops: [
+      { name: 'NFT Звёздный Кристалл (200 ⭐)', val: 200, col: '#3b82f6', rName: 'Редкий NFT', w: 55, icon: 'crystal' },
+      { name: 'NFT Сердце Огня (320 ⭐)', val: 320, col: '#a855f7', rName: 'Эпик NFT', w: 28, icon: 'fireHeart' },
+      { name: 'NFT Осколок Астрала (500 ⭐)', val: 500, col: '#ec4899', rName: 'Мифик NFT', w: 15.6, icon: 'shard' },
+      { name: 'NFT Ледяной Феникс (550 ⭐)', val: 550, col: '#ef4444', rName: 'Легендарный NFT', w: 1.2, icon: 'phoenix' },
+      { name: 'NFT Золотой Дракон (650 ⭐)', val: 650, col: '#eab308', rName: 'Аркана NFT', w: 0.2, icon: 'dragon' }
+    ]}
+  ];
+
+  window.__R_DATA = { CASES, SVGS, loadSt, saveSt };
+  const { CASES, SVGS, loadSt, saveSt } = window.__R_DATA;
+  const imgCache = {};
+  CASES.forEach((c, i) => {
+    const exts = ['.jpg', '.jpeg', '.png', '.webp'];
+    let idx = 0;
+    const im = new Image();
+    function tryNext() {
+      if (idx >= exts.length) return;
+      const u = c.img + exts.at(idx++);
+      im.onload = () => { imgCache[i] = u; renderAll(); };
+      im.onerror = tryNext;
+      im.src = u;
+    }
+    tryNext();
+  });
+
+  let actIdx = 0, spinning = false;
+  const leftMs = ts => Math.max(0, (ts + 86400000) - Date.now());
+  const fmt = ms => {
+    const s = Math.ceil(ms / 1000);
+    return [Math.floor(s / 3600), Math.floor((s % 3600) / 60), s % 60].map(n => String(n).padStart(2, '0')).join(':');
+  };
+
+  let ac = null;
+  function tickSnd() {
+    try {
+      if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
+      if (ac.state === 'suspended') ac.resume();
+      const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
+      o.type = 'triangle'; o.frequency.setValueAtTime(1200, t); o.frequency.exponentialRampToValueAtTime(240, t + 0.03);
+      g.gain.setValueAtTime(0.2, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.032);
+      o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + 0.035);
+    } catch (e) {}
+  }
+
+  function renderAll() {
+    const st = loadSt();
+    const bv = document.getElementById('balVal');
+    if (bv) bv.textContent = st.bal;
+
+    const badge = document.getElementById('invBadge');
+    if (badge) { badge.style.display = st.inv.length ? 'block' : 'none'; badge.textContent = st.inv.length; }
+
+    const cg = document.getElementById('casesGrid');
+    if (cg) {
+      cg.innerHTML = '';
+      CASES.forEach((c, i) => {
+        const tix = (st.tickets && st.tickets[c.id]) || 0;
+        const l = c.id === 'free' ? leftMs(st.lastFreeTs || 0) : 0;
+        let prTxt = c.price + ' ⭐', isFree = false;
+        if (tix > 0) { prTxt = '🎟️ БИЛЕТ (' + tix + ')'; isFree = true; }
+        else if (c.id === 'free') { prTxt = l === 0 ? 'ОТКРЫТЬ БЕСПЛАТНО' : ('⏳ ' + fmt(l)); isFree = l === 0; }
+
+        const card = document.createElement('div');
+        card.className = 'case-card ' + c.rCls;
+        card.onclick = () => openCaseIdx(i);
+        const pic = imgCache[i] ? ('<img src="' + imgCache[i] + '" style="width:118px;height:92px;object-fit:cover;border-radius:10px">') : '🎁';
+        card.innerHTML =
+          '<div class="case-badge" style="background:rgba(15,23,42,0.85);color:' + c.bCol + '">' + (tix > 0 ? 'GIFT' : c.badge) + '</div>' +
+          '<div class="case-art">' + pic + '</div>' +
+          '<div class="case-name">' + c.name + '</div>' +
+          '<div class="' + (isFree ? 'case-price free' : 'case-price') + '">' + prTxt + '</div>';
+        cg.appendChild(card);
+      });
+    }
+
+    const ig = document.getElementById('invGrid');
+    if (ig) {
+      ig.innerHTML = '';
+      if (!st.inv.length) {
+        ig.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:#94a3b8;padding:36px 10px;font-size:13px">Инвентарь пуст. Открой кейс и выбей подарок! 🎁</div>';
+      } else {
+        st.inv.forEach((it, idx) => {
+          const card = document.createElement('div');
+          card.className = 'case-card';
+          card.style.borderBottom = '3px solid ' + (it.col || '#fbbf24');
+          card.innerHTML =
+            '<div style="margin:4px 0">' + (SVGS[it.icon || it.g] || SVGS.star) + '</div>' +
+            '<div class="case-name" style="font-size:11px">' + it.name + '</div>' +
+            '<div style="display:flex;gap:5px;width:100%">' +
+              '<button type="button" data-sell="' + idx + '" style="flex:1;padding:6px 4px;border-radius:8px;border:none;background:#16a34a;color:#fff;font-size:10px;font-weight:900;cursor:pointer">+' + it.val + ' ⭐</button>' +
+              '<button type="button" data-wd="' + idx + '" style="flex:1;padding:6px 4px;border-radius:8px;border:1px solid ' + (it.val >= 150 ? '#fbbf24' : '#334155') + ';background:rgba(15,23,42,0.9);color:' + (it.val >= 150 ? '#fbbf24' : '#64748b') + ';font-size:9.5px;font-weight:900;cursor:pointer">' + (it.val >= 150 ? 'Вывод' : 'От 150⭐') + '</button>' +
+            '</div>';
+          card.querySelector('[data-sell]').onclick = () => { const s = loadSt(); s.bal += it.val; s.inv.splice(idx, 1); saveSt(s); renderAll(); };
+          card.querySelector('[data-wd]').onclick = () => {
+            if (it.val < 150) { alert('Вывод подарков по чекам доступен строго от 150 ⭐!'); return; }
+            const code = 'GIFT-' + it.val + 'ST-' + Math.floor(1000 + Math.random() * 9000);
+            if (confirm('Вывести «' + it.name + '»?')) { const s = loadSt(); s.inv.splice(idx, 1); saveSt(s); renderAll(); prompt('Отправь этот чек админу @Maksyuga:', code); }
+          };
+          ig.appendChild(card);
+        });
+      }
+    }
+  }
+
+  const cm = document.getElementById('caseModal');
+  if (cm && !document.getElementById('oddsOpenBtn')) {
+    const row = cm.firstElementChild;
+    if (row && row.lastElementChild) {
+      const ob = document.createElement('button');
+      ob.id = 'oddsOpenBtn'; ob.type = 'button';
+      ob.style.cssText = 'background:#1e293b;color:#38bdf8;border:1px solid #38bdf8;border-radius:10px;padding:7px 10px;font-size:11px;font-weight:900;cursor:pointer';
+      ob.textContent = '📊 Шансы';
+      ob.onclick = () => {
+        const c = CASES.at(actIdx);
+        const box = document.getElementById('oddsListBox');
+        if (!c || !box) return;
+        box.innerHTML = '';
+        const tot = c.drops.reduce((a, b) => a + b.w, 0);
+        c.drops.forEach(d => {
+          const pct = ((d.w / tot) * 100).toFixed(2).replace(/\.00$/, '');
+          const el = document.createElement('div');
+          el.style.cssText = 'display:flex;align-items:center;justify-content:space-between;background:#151e32;border:1.5px solid ' + d.col + ';border-radius:14px;padding:8px 12px';
+          el.innerHTML = '<div style="display:flex;align-items:center;gap:10px"><div>' + (SVGS[d.icon] || '') + '</div><div><div style="font-size:12px;font-weight:900;color:#fff">' + d.name + '</div><div style="font-size:10px;font-weight:900;color:' + d.col + '">' + d.rName + '</div></div></div><div style="border:1px solid ' + d.col + ';color:' + d.col + ';font-size:12px;font-weight:900;padding:4px 9px;border-radius:9px">' + pct + '%</div>';
+          box.appendChild(el);
+        });
+        document.getElementById('oddsModal').classList.add('open');
+      };
+      row.lastElementChild.replaceWith(ob);
+    }
+    const om = document.createElement('div');
+    om.id = 'oddsModal'; om.className = 'modal-ov'; om.style.zIndex = '220';
+    om.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px"><button type="button" onclick="document.getElementById(\'oddsModal\').classList.remove(\'open\')" style="background:#1e293b;color:#fff;border:1px solid #334155;border-radius:10px;padding:7px 12px;font-size:12px;font-weight:800;cursor:pointer">← Назад</button><div style="font-size:14px;font-weight:900;color:#fbbf24">ШАНСЫ ВЫПАДЕНИЯ</div><div style="width:60px"></div></div><div id="oddsListBox" style="display:flex;flex-direction:column;gap:8px"></div>';
+    document.body.appendChild(om);
+  }
+  function openCaseIdx(i) {
+    actIdx = i;
+    const c = CASES.at(i), st = loadSt();
+    document.getElementById('modalCaseTitle').textContent = c.name.toUpperCase();
+    document.getElementById('winBanner').style.display = 'none';
+    const dg = document.getElementById('caseDropsGrid');
+    dg.innerHTML = '';
+    c.drops.forEach(d => {
+      const el = document.createElement('div');
+      el.className = 'case-card'; el.style.borderBottom = '3px solid ' + d.col;
+      el.innerHTML = '<div>' + (SVGS[d.icon] || '') + '</div><div style="font-size:11px;font-weight:800;margin-top:4px">' + d.name + '</div>';
+      dg.appendChild(el);
+    });
+    const strip = document.getElementById('rouletteStrip');
+    strip.style.transition = 'none'; strip.style.transform = 'translateX(0px)'; strip.innerHTML = '';
+    for (let k = 0; k < 50; k++) {
+      const d = c.drops[k % c.drops.length];
+      strip.innerHTML += '<div class="r-item" style="border-bottom:4px solid ' + d.col + '"><div>' + (SVGS[d.icon] || '') + '</div><div style="font-size:9.5px;font-weight:800;margin-top:4px">' + d.name + '</div></div>';
+    }
+    const btn = document.getElementById('spinBtn'), tix = (st.tickets && st.tickets[c.id]) || 0;
+    btn.disabled = false;
+    if (tix > 0) btn.textContent = 'ОТКРЫТЬ ПО БИЛЕТУ (' + tix + ')';
+    else if (c.id === 'free') { const l = leftMs(st.lastFreeTs || 0); btn.textContent = l === 0 ? 'ОТКРЫТЬ БЕСПЛАТНО' : ('ЧЕРЕЗ ' + fmt(l)); btn.disabled = l > 0; }
+    else btn.textContent = 'ОТКРЫТЬ ЗА ' + c.price + ' ⭐';
+    cm.classList.add('open');
+  }
+
+  window.closeCaseModal = () => { if (!spinning) { cm.classList.remove('open'); renderAll(); } };
+  window.startSpin = () => {
+    if (spinning) return;
+    const c = CASES.at(actIdx), st = loadSt(), tix = (st.tickets && st.tickets[c.id]) || 0;
+    if (tix > 0) st.tickets[c.id] = tix - 1;
+    else if (c.id === 'free') { if (leftMs(st.lastFreeTs || 0) > 0) return; st.lastFreeTs = Date.now(); }
+    else { if (st.bal < c.price) { alert('Недостаточно ⭐! Нужно ' + c.price + ' ⭐.'); return; } st.bal -= c.price; }
+    saveSt(st); renderAll();
+
+    spinning = true;
+    document.getElementById('spinBtn').disabled = true;
+    document.getElementById('winBanner').style.display = 'none';
+
+    const tot = c.drops.reduce((a, b) => a + b.w, 0);
+    let r = Math.random() * tot, win = c.drops.at(0);
+    for (const d of c.drops) { if ((r -= d.w) <= 0) { win = d; break; } }
+
+    const strip = document.getElementById('rouletteStrip');
+    strip.style.transition = 'none'; strip.style.transform = 'translateX(0px)'; strip.innerHTML = '';
+    for (let k = 0; k < 55; k++) {
+      const d = k === 45 ? win : c.drops[Math.floor(Math.random() * c.drops.length)];
+      strip.innerHTML += '<div class="r-item" style="border-bottom:4px solid ' + d.col + '"><div>' + (SVGS[d.icon] || '') + '</div><div style="font-size:9.5px;font-weight:800;margin-top:4px">' + d.name + '</div></div>';
+    }
+
+    let lastStep = -1;
+    const tm = setInterval(() => {
+      const p = getComputedStyle(strip).transform.split(',');
+      if (p.length >= 5) {
+        const s = Math.floor((Math.abs(parseFloat(p.at(4)) || 0) + 48) / 102);
+        if (s !== lastStep) { lastStep = s; tickSnd(); }
+      }
+    }, 18);
+
+    requestAnimationFrame(() => {
+      strip.style.transition = 'transform 4.5s cubic-bezier(0.12, 0.85, 0.18, 1)';
+      strip.style.transform = 'translateX(-' + (45 * 102 + 48) + 'px)';
+    });
+
+    setTimeout(() => {
+      clearInterval(tm); spinning = false;
+      const s2 = loadSt(); s2.inv.unshift({ ...win }); saveSt(s2); renderAll();
+      document.getElementById('winItemTitle').textContent = win.name;
+      const qb = document.getElementById('quickSellBtn');
+      qb.textContent = 'Продать за +' + win.val + ' ⭐';
+      qb.onclick = () => {
+        const s3 = loadSt(); s3.bal += win.val; s3.inv.shift(); saveSt(s3); renderAll();
+        document.getElementById('winBanner').style.display = 'none';
+      };
+      document.getElementById('winBanner').style.display = 'block';
+      document.getElementById('spinBtn').disabled = false;
+    }, 4600);
+  };
+
+  setInterval(() => { if (leftMs(loadSt().lastFreeTs || 0) > 0) renderAll(); }, 1000);
+  renderAll();
+})();
+</script>
 </body>
 </html>
+
