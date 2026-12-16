@@ -659,5 +659,85 @@
   }
 })();
 </script>
+  <script>
+(function applyStandoffStyleCases() {
+  if (window.__standoffCasesApplied) return;
+  window.__standoffCasesApplied = true;
+
+  const NEW_NAMES = [
+    'Бомж 24ч',
+    'Санта',
+    'Фура Колы',
+    'Беспредел',
+    'Гринч',
+    'Снегурочка',
+    'Коза 2027'
+  ];
+
+  const exts = ['.jpg', '.jpeg', '.png', '.webp'];
+  const cached = {};
+
+  for (let i = 0; i < 7; i++) {
+    let idx = 0;
+    const im = new Image();
+    function tryNext() {
+      if (idx >= exts.length) return;
+      const url = 'ncase' + (i + 1) + exts[idx++];
+      im.onload = () => { cached[i] = url; syncCards(); };
+      im.onerror = tryNext;
+      im.src = url;
+    }
+    tryNext();
+  }
+
+  function syncCards() {
+    document.querySelectorAll('#casesGrid .case-card').forEach((card, i) => {
+      const nm = card.querySelector('.case-name');
+      if (nm && NEW_NAMES[i] && nm.textContent !== NEW_NAMES[i]) {
+        nm.textContent = NEW_NAMES[i];
+      }
+      const art = card.querySelector('.case-art');
+      const url = cached[i];
+      if (art && url) {
+        const img = art.querySelector('img');
+        if (!img || img.getAttribute('src') !== url) {
+          art.innerHTML = '<img src="' + url + '" style="width:118px;height:92px;object-fit:cover;border-radius:10px;box-shadow:0 4px 12px rgba(0,0,0,0.65)">';
+        }
+      }
+    });
+
+    document.querySelectorAll('#adminTicketsGrid button').forEach((btn, i) => {
+      if (NEW_NAMES[i + 1]) {
+        const t = '+1 ' + NEW_NAMES[i + 1];
+        if (btn.textContent !== t) btn.textContent = t;
+      }
+    });
+  }
+
+  document.addEventListener('click', e => {
+    const card = e.target && e.target.closest('#casesGrid .case-card');
+    if (card) {
+      const idx = Array.from(card.parentElement.children).indexOf(card);
+      if (NEW_NAMES[idx]) {
+        setTimeout(() => {
+          const mt = document.getElementById('modalCaseTitle');
+          if (mt) mt.textContent = NEW_NAMES[idx].toUpperCase();
+        }, 10);
+      }
+    }
+  }, true);
+
+  const grid = document.getElementById('casesGrid');
+  if (grid && window.MutationObserver) {
+    new MutationObserver(syncCards).observe(grid, { childList: true });
+  }
+  const adm = document.getElementById('adminTicketsGrid');
+  if (adm && window.MutationObserver) {
+    new MutationObserver(syncCards).observe(adm, { childList: true });
+  }
+  setTimeout(syncCards, 80);
+})();
+</script>
 </body>
 </html>
+
