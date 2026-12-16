@@ -792,5 +792,14 @@
   renderAll();
 })();
 </script>
+  <script>
+(function emergencyBoot() {
+  const sp = document.getElementById('splashScreen');
+  if (sp) sp.style.display = 'none';
+  if (typeof renderAll === 'function') {
+    try { renderAll(); } catch (e) {}
+  }
+})();
+</script>
 </body>
 </html>
