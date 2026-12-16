@@ -825,5 +825,72 @@
   setInterval(patchSevenCases, 700);
 })();
 </script>
+  <script>
+(function fixNoFlickerSevenCasesSafe() {
+  if (window.__sevenCasesFixed) return;
+  window.__sevenCasesFixed = true;
+
+  const names = ['case1', 'case2', 'case3', 'case4', 'case5', 'case6', 'case7'];
+  const exts = ['.jpg', '.jpeg', '.png', '.webp'];
+  const resolvedSrc = {};
+
+  names.forEach(function(base, i) {
+    let idx = 0;
+    const probe = new Image();
+    function nextExt() {
+      if (idx >= exts.length) return;
+      const url = base + exts.at(idx++);
+      probe.onload = function() {
+        resolvedSrc[i] = url;
+        applyCachedImages();
+      };
+      probe.onerror = nextExt;
+      probe.src = url;
+    }
+    nextExt();
+  });
+
+  function applyCachedImages() {
+    document.querySelectorAll('.sec-title span').forEach(function(sp) {
+      if (sp.textContent.includes('(8)')) sp.textContent = '🎁 Кейсы с подарками (7)';
+    });
+
+    const cards = document.querySelectorAll('#casesGrid .case-card');
+    cards.forEach(function(card, i) {
+      if (i >= 7) {
+        card.remove();
+        return;
+      }
+      if (i === 5) {
+        const nm = card.querySelector('.case-name');
+        if (nm && nm.textContent !== 'Добрый Санта') nm.textContent = 'Добрый Санта';
+      }
+      const art = card.querySelector('.case-art');
+      const url = resolvedSrc[i];
+      if (art && url) {
+        const curImg = art.querySelector('img');
+        if (!curImg || curImg.getAttribute('src') !== url) {
+          art.innerHTML = '<img src="' + url + '" alt="" style="width:118px;height:92px;object-fit:cover;border-radius:10px;box-shadow:0 4px 12px rgba(0,0,0,0.65)">';
+        }
+      }
+    });
+
+    const admBtns = document.querySelectorAll('#adminTicketsGrid button');
+    if (admBtns.length >= 7) admBtns.at(admBtns.length - 1).remove();
+  }
+
+  const grid = document.getElementById('casesGrid');
+  if (grid && window.MutationObserver) {
+    new MutationObserver(applyCachedImages).observe(grid, { childList: true });
+  }
+
+  const admGrid = document.getElementById('adminTicketsGrid');
+  if (admGrid && window.MutationObserver) {
+    new MutationObserver(applyCachedImages).observe(admGrid, { childList: true });
+  }
+
+  setTimeout(applyCachedImages, 50);
+})();
+</script>
 </body>
 </html>
