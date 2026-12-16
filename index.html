@@ -995,7 +995,43 @@
   document.addEventListener('pointerdown', playTap, true);
 })();
 </script>
+  <script>
+(function enableTelegramCloudSave() {
+  const tg = window.Telegram && window.Telegram.WebApp;
+  const cloud = tg && tg.CloudStorage;
+  const KEY = 'psycase_chars_v3';
+
+  if (!cloud) return;
+
+  // При входе загружаем прогресс из облака Telegram, если локально пусто или устарело
+  cloud.getItem(KEY, function(err, val) {
+    if (!err && val) {
+      const localRaw = localStorage.getItem(KEY);
+      if (!localRaw || localRaw !== val) {
+        localStorage.setItem(KEY, val);
+        if (!window.__cloudReloaded) {
+          window.__cloudReloaded = true;
+          location.reload();
+        }
+      }
+    } else {
+      const cur = localStorage.getItem(KEY);
+      if (cur) cloud.setItem(KEY, cur);
+    }
+  });
+
+  // Перехватываем каждое сохранение игры и дублируем в облако Telegram
+  const origSetItem = localStorage.setItem.bind(localStorage);
+  localStorage.setItem = function(k, v) {
+    origSetItem(k, v);
+    if (k === KEY) {
+      try { cloud.setItem(KEY, v); } catch (e) {}
+    }
+  };
+})();
+</script>
 </body>
 </html>
+
 
 
