@@ -776,5 +776,54 @@
   renderAll();
 })();
 </script>
+  <script>
+(function setupSevenRealCases() {
+  const names = ['case1', 'case2', 'case3', 'case4', 'case5', 'case6', 'case7'];
+  const exts = ['.jpg', '.jpeg', '.png', '.webp'];
+
+  function tryLoad(imgEl, base, idx) {
+    if (idx >= exts.length) return;
+    imgEl.onerror = function() { tryLoad(imgEl, base, idx + 1); };
+    imgEl.src = base + exts.at(idx);
+  }
+
+  function patchSevenCases() {
+    // Обновляем заголовок на (7)
+    document.querySelectorAll('.sec-title span').forEach(function(sp) {
+      if (sp.textContent.includes('(8)')) sp.textContent = '🎁 Кейсы с подарками (7)';
+    });
+
+    const cards = document.querySelectorAll('#casesGrid .case-card');
+    cards.forEach(function(card, i) {
+      // Убираем 8-й лишний кейс
+      if (i >= 7) {
+        card.style.display = 'none';
+        return;
+      }
+      // Переименовываем 6-й кейс в «Добрый Санта»
+      if (i === 5) {
+        const nm = card.querySelector('.case-name');
+        if (nm && nm.textContent !== 'Добрый Санта') nm.textContent = 'Добрый Санта';
+      }
+      // Подгружаем реальную картинку case1..case7
+      const base = names.at(i);
+      const art = card.querySelector('.case-art');
+      if (base && art && !art.dataset.imgDone) {
+        art.dataset.imgDone = '1';
+        const img = document.createElement('img');
+        img.style.cssText = 'width:118px;height:92px;object-fit:cover;border-radius:10px;box-shadow:0 4px 12px rgba(0,0,0,0.65)';
+        img.onload = function() {
+          art.innerHTML = '';
+          art.appendChild(img);
+        };
+        tryLoad(img, base, 0);
+      }
+    });
+  }
+
+  setTimeout(patchSevenCases, 80);
+  setInterval(patchSevenCases, 700);
+})();
+</script>
 </body>
 </html>
