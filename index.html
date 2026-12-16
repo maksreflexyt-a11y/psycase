@@ -1346,8 +1346,95 @@
   }
 })();
 </script>
+  <script>
+(function setupZeroStartAndCustomPromos() {
+  if (window.__zeroAndCustomPromoReady) return;
+  window.__zeroAndCustomPromoReady = true;
+
+  const SAVE_KEY = 'psycase_chars_v3';
+  const RESET_FLAG = 'psycase_zero_migrated_v1';
+
+  // 1. Один раз переводим всех на старт с 0 ⭐ (дальнейший прогресс сохраняется навсегда)
+  if (!localStorage.getItem(RESET_FLAG)) {
+    localStorage.setItem(RESET_FLAG, '1');
+    const st = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
+    if (st) {
+      st.bal = 0;
+      localStorage.setItem(SAVE_KEY, JSON.stringify(st));
+    }
+    const bv = document.getElementById('balVal');
+    if (bv) bv.textContent = '0';
+  }
+
+  // 2. Генератор одноразовых промокодов на любое кол-во звёзд (от 1 ⭐) в админке MAKS2026
+  const admBox = document.querySelector('#adminModal .card-box');
+  if (admBox && !document.getElementById('customPromoGenWrap')) {
+    const wrap = document.createElement('div');
+    wrap.id = 'customPromoGenWrap';
+    wrap.style.cssText = 'border-top:1px solid #334155;padding-top:10px;margin-top:4px;display:flex;flex-direction:column;gap:8px';
+    wrap.innerHTML =
+      '<div style="font-size:12px;font-weight:800;color:#fbbf24">🎟️ Создать промокод на любое кол-во ⭐ (от 1):</div>' +
+      '<div style="display:flex;gap:6px">' +
+        '<input id="genStarsAmt" type="number" min="1" placeholder="Кол-во ⭐ (напр. 50)" style="flex:1;padding:9px;border-radius:10px;border:1.5px solid #38bdf8;background:#0a0d14;color:#fff;font-size:12px;font-weight:800;outline:none">' +
+        '<button type="button" id="genPromoBtn" style="padding:9px 12px;border-radius:10px;border:none;background:#22c55e;color:#fff;font-size:12px;font-weight:900;cursor:pointer">Создать</button>' +
+      '</div>' +
+      '<input id="genPromoOut" type="text" readonly placeholder="Здесь появится код для игрока..." style="width:100%;padding:9px;border-radius:10px;border:1px dashed #fbbf24;background:#0f172a;color:#fde047;font-size:13px;font-weight:900;text-align:center;outline:none">';
+    admBox.insertBefore(wrap, admBox.firstChild);
+
+    document.getElementById('genPromoBtn').onclick = function() {
+      const amt = Math.floor(Number(document.getElementById('genStarsAmt').value || 0));
+      if (!amt || amt < 1) {
+        alert('Введи число от 1 звезды!');
+        return;
+      }
+      const rnd = Math.floor(1000 + Math.random() * 9000);
+      const check = ((amt * 7 + rnd) % 89) + 10;
+      const code = 'PSY-' + amt + '-' + rnd + check;
+      const out = document.getElementById('genPromoOut');
+      out.value = code;
+      out.select();
+      try { navigator.clipboard.writeText(code); } catch (e) {}
+    };
+  }
+
+  // 3. Активация сгенерированных промокодов у игрока (одноразовая защита)
+  const origApply = window.applyPromoCode;
+  window.applyPromoCode = function() {
+    const inp = document.getElementById('promoInput');
+    const raw = String((inp && inp.value) || '').trim().toUpperCase();
+
+    const m = raw.match(/^PSY-(\d+)-(\d{4})(\d{2})$/);
+    if (m) {
+      inp.value = '';
+      const amt = Number(m.at(1));
+      const rnd = Number(m.at(2));
+      const check = Number(m.at(3));
+      const expected = ((amt * 7 + rnd) % 89) + 10;
+
+      if (amt >= 1 && check === expected) {
+        const st = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null') || { bal: 0, lastFreeTs: 0, lastWheelTs: 0, inv: [], tickets: {} };
+        st.usedCodes = st.usedCodes || [];
+        if (st.usedCodes.includes(raw)) {
+          alert('Этот промокод уже был активирован!');
+          return;
+        }
+        st.usedCodes.push(raw);
+        st.bal = (st.bal || 0) + amt;
+        localStorage.setItem(SAVE_KEY, JSON.stringify(st));
+        const bv = document.getElementById('balVal');
+        if (bv) bv.textContent = st.bal;
+        alert('🎉 Промокод активирован! Начислено +' + amt + ' ⭐');
+        return;
+      }
+    }
+
+    if (typeof origApply === 'function') origApply.apply(this, arguments);
+  };
+})();
+</script>
 </body>
 </html>
+
 
 
 
