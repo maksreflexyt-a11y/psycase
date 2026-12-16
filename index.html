@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>PSYCASE • Кейсы с подарками</title>
+<title>PSYCASE • Зимние кейсы с подарками</title>
 <script src="https://telegram.org"></script>
 <style>
   :root {
@@ -60,8 +60,8 @@
   .r-mythic { border-color: #ec4899; box-shadow: inset 0 -14px 26px -10px rgba(236,72,153,0.55); }
   .r-legend { border-color: #ef4444; box-shadow: inset 0 -16px 28px -10px rgba(239,68,68,0.6); }
   .r-arcana { border-color: #f59e0b; box-shadow: 0 0 16px rgba(245,158,11,0.3), inset 0 -18px 30px -10px rgba(245,158,11,0.65); }
-  .case-badge { position: absolute; top: 7px; right: 7px; font-size: 8.5px; font-weight: 900; padding: 2px 6px; border-radius: 6px; text-transform: uppercase; letter-spacing: 0.4px; }
-  .case-art { width: 122px; height: 92px; margin: 4px 0 6px; display: flex; align-items: center; justify-content: center; }
+  .case-badge { position: absolute; top: 7px; right: 7px; font-size: 8.5px; font-weight: 900; padding: 2px 6px; border-radius: 6px; text-transform: uppercase; letter-spacing: 0.4px; z-index: 4; }
+  .case-art { width: 124px; height: 96px; margin: 2px 0 6px; display: flex; align-items: center; justify-content: center; }
   .case-name { font-size: 12.5px; font-weight: 800; margin-bottom: 6px; color: #fff; }
   .case-price { width: 100%; padding: 6px; border-radius: 10px; font-size: 11px; font-weight: 900; background: rgba(251, 191, 36, 0.14); color: var(--gold); border: 1px solid rgba(251, 191, 36, 0.35); }
   .case-price.free { background: rgba(34, 197, 94, 0.18); color: #4ade80; border-color: rgba(34, 197, 94, 0.45); }
@@ -91,7 +91,7 @@
     <div style="font-size:22px;font-weight:900;letter-spacing:1px">PSY<span style="color:var(--gold)">CASE</span></div>
     <div style="font-size:12px;color:var(--cyan);margin-top:4px">Зимние кейсы & Подарки Telegram</div>
     <div class="splash-bar"><div class="splash-fill" id="splashFill"></div></div>
-    <div id="splashStatus" style="font-size:11px;color:var(--muted);font-weight:700">Загрузка зимних кейсов... 0%</div>
+    <div id="splashStatus" style="font-size:11px;color:var(--muted);font-weight:700">Загрузка кейсов... 0%</div>
     <button type="button" id="splashEnterBtn" class="btn-main" style="display:none;max-width:240px;margin-top:14px" onclick="enterGame()">🎄 ОТКРЫТЬ КЕЙСЫ</button>
   </div>
 
@@ -113,7 +113,7 @@
 
       <div class="page">
         <div class="sec-title">
-          <span>📦 Инвентарь (Вывод от 100 ⭐)</span>
+          <span>📦 Инвентарь (Вывод от 150 ⭐)</span>
           <button type="button" onclick="sellAllItems()" style="background:#1e293b;color:var(--gold);border:1px solid var(--gold);border-radius:8px;padding:3px 8px;font-size:10px;font-weight:900;cursor:pointer">Продать всё</button>
         </div>
         <div class="cases-grid" id="invGrid"></div>
@@ -133,7 +133,7 @@
 
         <div class="sec-title"><span>🔐 Секретный код</span></div>
         <div class="card-box">
-          <input id="promoInput" type="password" placeholder="Введи секретный код..." style="width:100%;padding:11px;border-radius:11px;border:1.5px solid var(--border);background:#0a0d14;color:#fff;font-size:13px;font-weight:700;margin-bottom:8px;outline:none">
+          <input id="promoInput" type="password" placeholder="Введи код..." style="width:100%;padding:11px;border-radius:11px;border:1.5px solid var(--border);background:#0a0d14;color:#fff;font-size:13px;font-weight:700;margin-bottom:8px;outline:none">
           <button type="button" class="btn-main" onclick="applyPromoCode()">Подтвердить</button>
         </div>
       </div>
@@ -210,7 +210,7 @@
   const tg = window.Telegram && window.Telegram.WebApp;
   if (tg) { tg.ready(); tg.expand(); }
 
-  const SAVE_KEY = 'psycase_clean_v2';
+  const SAVE_KEY = 'psycase_chars_v3';
   let state = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null') || {
     bal: 15, lastFreeTs: 0, lastWheelTs: 0, inv: [], tickets: {}
   };
@@ -280,66 +280,75 @@
     snow.appendChild(f);
   }
 
-  function makeBox(c1, c2, rim, emblem) {
-    const uid = 'bx' + Math.random().toString(36).slice(2, 7);
-    return '<svg viewBox="0 0 130 100" width="120" height="90" style="filter:drop-shadow(0 8px 10px rgba(0,0,0,0.8))">' +
-      '<defs><linearGradient id="' + uid + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="' + c1 + '"/><stop offset="100%" stop-color="' + c2 + '"/></linearGradient></defs>' +
-      '<path d="M46,15 L46,8 Q46,5 50,5 L80,5 Q84,5 84,8 L84,15" fill="none" stroke="#64748b" stroke-width="4.5"/>' +
-      '<polygon points="18,18 112,18 122,31 8,31" fill="#1e293b" stroke="' + rim + '" stroke-width="1.6"/>' +
-      '<rect x="8" y="31" width="114" height="60" rx="8" fill="url(#' + uid + ')" stroke="' + rim + '" stroke-width="2.2"/>' +
-      '<rect x="8" y="31" width="11" height="60" rx="3" fill="#090d16" stroke="#334155" stroke-width="1"/>' +
-      '<rect x="111" y="31" width="11" height="60" rx="3" fill="#090d16" stroke="#334155" stroke-width="1"/>' +
-      '<rect x="26" y="26" width="10" height="14" rx="2" fill="#cbd5e1"/><rect x="94" y="26" width="10" height="14" rx="2" fill="#cbd5e1"/>' +
-      emblem + '</svg>';
+  // Карточка персонажа с фоном, тенями и детализированной фигурой по пояс
+  function makeHeroCard(bg1, bg2, rim, bodySvg) {
+    const uid = 'hc' + Math.random().toString(36).slice(2, 7);
+    return '<svg viewBox="0 0 130 100" width="122" height="94" style="filter:drop-shadow(0 6px 8px rgba(0,0,0,0.75))">' +
+      '<defs><radialGradient id="' + uid + '" cx="50%" cy="35%" r="65%"><stop offset="0%" stop-color="' + bg1 + '"/><stop offset="100%" stop-color="' + bg2 + '"/></radialGradient></defs>' +
+      '<rect x="6" y="4" width="118" height="92" rx="12" fill="url(#' + uid + ')" stroke="' + rim + '" stroke-width="1.8"/>' +
+      bodySvg +
+      '<rect x="6" y="82" width="118" height="14" rx="4" fill="rgba(6,9,17,0.65)"/>' +
+    '</svg>';
   }
 
   const ARTS = {
-    flakeCase: makeBox('#334155', '#0f172a', '#94a3b8',
-      '<circle cx="65" cy="61" r="20" fill="#1e293b" stroke="#cbd5e1" stroke-width="1.8"/>' +
-      '<path d="M65,44 V78 M48,61 H82 M53,49 L77,73 M77,49 L53,73" stroke="#e2e8f0" stroke-width="2.5" stroke-linecap="round"/>' +
-      '<circle cx="65" cy="61" r="5" fill="#38bdf8"/>'),
-    snowman: makeBox('#1e3a8a', '#0c1938', '#3b82f6',
-      '<circle cx="65" cy="72" r="14" fill="#f8fafc"/><circle cx="65" cy="52" r="10" fill="#f8fafc"/>' +
-      '<rect x="56" y="36" width="18" height="7" rx="1" fill="#0f172a"/><rect x="52" y="42" width="26" height="2.5" fill="#ef4444"/>' +
-      '<polygon points="65,52 76,54 65,56" fill="#f97316"/><circle cx="62" cy="50" r="1.5" fill="#0f172a"/><circle cx="68" cy="50" r="1.5" fill="#0f172a"/>' +
-      '<path d="M56,61 Q65,65 74,61" stroke="#ef4444" stroke-width="3.5" fill="none"/>'),
-    tree: makeBox('#3b0764', '#1a032e', '#a855f7',
-      '<polygon points="65,35 45,60 85,60" fill="#10b981" stroke="#6ee7b7" stroke-width="1.4"/>' +
-      '<polygon points="65,49 39,79 91,79" fill="#059669" stroke="#6ee7b7" stroke-width="1.4"/>' +
-      '<rect x="60" y="79" width="10" height="8" fill="#78350f"/>' +
-      '<polygon points="65,30 67,35 72,35 68,38 69,43 65,40 61,43 62,38 58,35 63,35" fill="#fde047"/>' +
-      '<circle cx="58" cy="54" r="2.5" fill="#f43f5e"/><circle cx="72" cy="68" r="2.5" fill="#38bdf8"/><circle cx="55" cy="71" r="2.5" fill="#fbbf24"/>'),
-    fireGoat: makeBox('#6b1436', '#260613', '#ec4899',
-      '<path d="M40,86 Q34,62 48,50 Q45,63 54,58 Q58,42 65,36 Q72,42 76,58 Q85,63 82,50 Q96,62 90,86 Z" fill="#f97316" opacity="0.85"/>' +
-      '<path d="M57,49 C49,35 37,33 34,42 C32,48 39,50 43,45" fill="none" stroke="#d97706" stroke-width="4.5" stroke-linecap="round"/>' +
-      '<path d="M73,49 C81,35 93,33 96,42 C98,48 91,50 87,45" fill="none" stroke="#d97706" stroke-width="4.5" stroke-linecap="round"/>' +
-      '<path d="M55,54 L43,57 Q46,63 54,60 Z" fill="#e2e8f0"/><path d="M75,54 L87,57 Q84,63 76,60 Z" fill="#e2e8f0"/>' +
-      '<path d="M55,51 Q65,47 75,51 L73,67 L68,78 L62,78 L57,67 Z" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>' +
-      '<path d="M62,78 L65,88 L68,78 Z" fill="#cbd5e1"/>' +
-      '<ellipse cx="58" cy="59" rx="2.6" ry="1.8" fill="#fbbf24"/><rect x="56.5" y="58.4" width="3" height="1.1" fill="#0f172a"/>' +
-      '<ellipse cx="72" cy="59" rx="2.6" ry="1.8" fill="#fbbf24"/><rect x="70.5" y="58.4" width="3" height="1.1" fill="#0f172a"/>' +
-      '<circle cx="63.5" cy="74" r="1" fill="#475569"/><circle cx="66.5" cy="74" r="1" fill="#475569"/>'),
-    grinch: makeBox('#064e3b', '#02241b', '#10b981',
-      '<ellipse cx="65" cy="62" rx="18" ry="20" fill="#65a30d" stroke="#a3e635" stroke-width="2"/>' +
-      '<path d="M53,55 L61,58 M77,55 L69,58" stroke="#1a2e05" stroke-width="2.5" stroke-linecap="round"/>' +
-      '<circle cx="58" cy="59" r="2.5" fill="#fef08a"/><circle cx="72" cy="59" r="2.5" fill="#fef08a"/>' +
-      '<path d="M54,70 Q65,79 76,70" fill="none" stroke="#1a2e05" stroke-width="2.5" stroke-linecap="round"/>' +
-      '<path d="M51,47 Q65,30 79,47 Z" fill="#ef4444"/><circle cx="81" cy="40" r="4" fill="#fff"/>'),
-    santa: makeBox('#7f1d1d', '#330606', '#ef4444',
-      '<circle cx="65" cy="59" r="18" fill="#fed7aa"/>' +
-      '<path d="M46,59 Q65,88 84,59 Q75,65 65,63 Q55,65 46,59 Z" fill="#ffffff"/>' +
-      '<path d="M47,51 Q65,28 83,51 Z" fill="#dc2626" stroke="#fff" stroke-width="2"/>' +
-      '<circle cx="85" cy="42" r="4.5" fill="#ffffff"/>' +
-      '<circle cx="59" cy="55" r="2.2" fill="#0f172a"/><circle cx="71" cy="55" r="2.2" fill="#0f172a"/><circle cx="65" cy="59" r="2.5" fill="#f87171"/>'),
-    krampus: makeBox('#450a0a', '#170202', '#f59e0b',
-      '<path d="M49,47 Q34,24 26,38" fill="none" stroke="#991b1b" stroke-width="5.5" stroke-linecap="round"/>' +
-      '<path d="M81,47 Q96,24 104,38" fill="none" stroke="#991b1b" stroke-width="5.5" stroke-linecap="round"/>' +
-      '<polygon points="48,48 82,48 76,77 65,86 54,77" fill="#7f1d1d" stroke="#fbbf24" stroke-width="2"/>' +
-      '<circle cx="57" cy="60" r="3" fill="#fde047"/><circle cx="73" cy="60" r="3" fill="#fde047"/>' +
-      '<path d="M61,74 Q65,85 69,74" fill="#ef4444"/>'),
-    secret: makeBox('#78350f', '#291002', '#fde047',
-      '<polygon points="42,76 42,49 54,62 65,42 76,62 88,49 88,76" fill="#fbbf24" stroke="#fffbeb" stroke-width="2"/>' +
-      '<rect x="42" y="77" width="46" height="6" rx="3" fill="#fde047"/>')
+    guard: makeHeroCard('#334155', '#0f172a', '#94a3b8',
+      '<path d="M36,94 L42,56 Q65,48 88,56 L94,94 Z" fill="#475569" stroke="#cbd5e1" stroke-width="1.5"/>' +
+      '<path d="M46,56 L65,74 L84,56" fill="none" stroke="#38bdf8" stroke-width="2.5"/>' +
+      '<path d="M51,48 L51,28 Q65,18 79,28 L79,48 Q65,55 51,48 Z" fill="#64748b" stroke="#e2e8f0" stroke-width="1.5"/>' +
+      '<polygon points="55,34 63,37 55,39" fill="#38bdf8"/><polygon points="75,34 67,37 75,39" fill="#38bdf8"/>' +
+      '<polygon points="24,52 44,52 42,82 34,90 26,82" fill="#1e293b" stroke="#38bdf8" stroke-width="1.8"/>' +
+      '<path d="M34,58 V80 M28,66 H40" stroke="#bae6fd" stroke-width="2"/>'),
+    golem: makeHeroCard('#1e3a8a', '#09132b', '#3b82f6',
+      '<polygon points="28,94 34,48 52,42 78,42 96,48 102,94" fill="#1d4ed8" stroke="#93c5fd" stroke-width="1.6"/>' +
+      '<polygon points="34,48 22,58 26,84 36,80" fill="#1e40af" stroke="#60a5fa" stroke-width="1.4"/>' +
+      '<polygon points="96,48 108,58 104,84 94,80" fill="#1e40af" stroke="#60a5fa" stroke-width="1.4"/>' +
+      '<polygon points="52,42 56,22 74,22 78,42" fill="#2563eb" stroke="#bfdbfe" stroke-width="1.5"/>' +
+      '<rect x="57" y="30" width="6" height="3" fill="#fde047"/><rect x="67" y="30" width="6" height="3" fill="#fde047"/>' +
+      '<polygon points="65,54 57,66 65,78 73,66" fill="#38bdf8" stroke="#fff" stroke-width="1.2"/>'),
+    elf: makeHeroCard('#3b0764', '#160326', '#a855f7',
+      '<path d="M38,94 L44,54 Q65,46 86,54 L92,94 Z" fill="#581c87" stroke="#d8b4fe" stroke-width="1.5"/>' +
+      '<path d="M52,52 L65,68 L78,52" fill="#10b981"/>' +
+      '<ellipse cx="65" cy="36" rx="11" ry="13" fill="#fed7aa"/>' +
+      '<path d="M52,36 Q52,18 65,18 Q78,18 78,36 Q74,24 65,24 Q56,24 52,36 Z" fill="#fde047"/>' +
+      '<polygon points="53,34 45,31 53,38" fill="#fed7aa"/><polygon points="77,34 85,31 77,38" fill="#fed7aa"/>' +
+      '<circle cx="61" cy="35" r="1.6" fill="#1e1b4b"/><circle cx="69" cy="35" r="1.6" fill="#1e1b4b"/>' +
+      '<path d="M92,24 Q108,56 92,88" fill="none" stroke="#fbbf24" stroke-width="2.5"/><line x1="92" y1="24" x2="92" y2="88" stroke="#e2e8f0" stroke-width="1"/>'),
+    capricorn: makeHeroCard('#701a3c', '#240612', '#ec4899',
+      '<path d="M32,94 L40,54 Q65,44 90,54 L98,94 Z" fill="#831843" stroke="#f472b6" stroke-width="1.6"/>' +
+      '<path d="M46,54 L65,74 L84,54" fill="none" stroke="#f97316" stroke-width="3"/>' +
+      '<path d="M55,28 C44,10 28,12 25,24 C23,31 32,33 37,26" fill="none" stroke="#fbbf24" stroke-width="5" stroke-linecap="round"/>' +
+      '<path d="M75,28 C86,10 102,12 105,24 C107,31 98,33 93,26" fill="none" stroke="#fbbf24" stroke-width="5" stroke-linecap="round"/>' +
+      '<path d="M54,28 Q65,23 76,28 L73,46 L68,56 L62,56 L57,46 Z" fill="#f8fafc" stroke="#f43f5e" stroke-width="1.4"/>' +
+      '<path d="M62,56 L65,65 L68,56 Z" fill="#cbd5e1"/>' +
+      '<ellipse cx="59" cy="37" rx="2.5" ry="1.6" fill="#f97316"/><ellipse cx="71" cy="37" rx="2.5" ry="1.6" fill="#f97316"/>'),
+    blizzard: makeHeroCard('#064e3b', '#022118', '#10b981',
+      '<path d="M34,94 L42,52 Q65,44 88,52 L96,94 Z" fill="#065f46" stroke="#6ee7b7" stroke-width="1.6"/>' +
+      '<path d="M44,52 Q65,62 86,52" fill="none" stroke="#f8fafc" stroke-width="5" stroke-linecap="round"/>' +
+      '<ellipse cx="65" cy="35" rx="12" ry="14" fill="#65a30d" stroke="#bef264" stroke-width="1.5"/>' +
+      '<path d="M56,31 L62,33 M74,31 L68,33" stroke="#1a2e05" stroke-width="2" stroke-linecap="round"/>' +
+      '<circle cx="59" cy="34" r="2" fill="#fef08a"/><circle cx="71" cy="34" r="2" fill="#fef08a"/>' +
+      '<path d="M57,42 Q65,48 73,42" fill="none" stroke="#1a2e05" stroke-width="2"/>' +
+      '<path d="M84,60 Q106,54 108,82 Q96,92 82,84 Z" fill="#b45309" stroke="#fbbf24" stroke-width="1.5"/>'),
+    king: makeHeroCard('#7f1d1d', '#2b0505', '#ef4444',
+      '<path d="M32,94 L40,52 Q65,44 90,52 L98,94 Z" fill="#b91c1c" stroke="#fca5a5" stroke-width="1.6"/>' +
+      '<rect x="61" y="52" width="8" height="42" fill="#f8fafc"/><rect x="40" y="72" width="50" height="7" fill="#0f172a"/><rect x="60" y="71" width="10" height="9" stroke="#fbbf24" stroke-width="2" fill="none"/>' +
+      '<circle cx="65" cy="34" r="12" fill="#fed7aa"/>' +
+      '<path d="M51,35 Q65,60 79,35 Z" fill="#ffffff"/>' +
+      '<path d="M52,27 Q65,10 78,27 Z" fill="#dc2626" stroke="#fff" stroke-width="1.5"/><circle cx="80" cy="20" r="3.5" fill="#fff"/>' +
+      '<line x1="26" y1="22" x2="26" y2="94" stroke="#fbbf24" stroke-width="3.5"/><circle cx="26" cy="20" r="5" fill="#38bdf8" stroke="#fde047" stroke-width="1.5"/>'),
+    krampus: makeHeroCard('#450a0a', '#140202', '#f59e0b',
+      '<path d="M30,94 L38,50 Q65,42 92,50 L100,94 Z" fill="#18181b" stroke="#f59e0b" stroke-width="1.6"/>' +
+      '<path d="M40,58 L90,82 M90,58 L40,82" stroke="#94a3b8" stroke-width="3" stroke-dasharray="5,3"/>' +
+      '<path d="M53,26 C40,6 24,10 20,24" fill="none" stroke="#dc2626" stroke-width="5.5" stroke-linecap="round"/>' +
+      '<path d="M77,26 C90,6 106,10 110,24" fill="none" stroke="#dc2626" stroke-width="5.5" stroke-linecap="round"/>' +
+      '<path d="M52,26 Q65,20 78,26 L74,47 L65,55 L56,47 Z" fill="#7f1d1d" stroke="#fbbf24" stroke-width="1.5"/>' +
+      '<circle cx="59" cy="36" r="2.5" fill="#fde047"/><circle cx="71" cy="36" r="2.5" fill="#fde047"/>'),
+    emperor: makeHeroCard('#78350f', '#240e02', '#fde047',
+      '<path d="M32,94 L42,52 Q65,44 88,52 L98,94 Z" fill="#92400e" stroke="#fde047" stroke-width="1.8"/>' +
+      '<polygon points="48,44 48,22 57,33 65,16 73,33 82,22 82,44" fill="#fbbf24" stroke="#fffbeb" stroke-width="1.8"/>' +
+      '<rect x="48" y="45" width="34" height="5" rx="2" fill="#fde047"/>' +
+      '<polygon points="65,58 55,72 65,86 75,72" fill="#38bdf8" stroke="#fff" stroke-width="1.5"/>')
   };
   const GIFTS = {
     flake: '<svg viewBox="0 0 64 56" width="54" height="48"><circle cx="32" cy="28" r="20" fill="#0c4a6e" stroke="#38bdf8" stroke-width="2"/><text x="32" y="36" text-anchor="middle" font-size="24">❄️</text></svg>',
@@ -356,79 +365,79 @@
   const RC = { blue: '#3b82f6', purple: '#a855f7', pink: '#ec4899', red: '#ef4444', gold: '#eab308' };
 
   const CASES = [
-    { id: 'free', name: 'Снежинка 24ч', price: 0, art: 'flakeCase', rCls: 'r-common', badge: 'ОБЫЧНЫЙ', bBg: 'rgba(148,163,184,0.2)', bCol: '#cbd5e1', drops: [
-      { name: 'Снежинка (1 ⭐)', val: 1, r: 'blue', w: 58, g: 'flake' },
-      { name: 'Леденец (2 ⭐)', val: 2, r: 'blue', w: 27, g: 'candy' },
-      { name: 'Звёздочка (3 ⭐)', val: 3, r: 'purple', w: 11, g: 'star' },
+    { id: 'free', name: 'Морозный Страж 24ч', price: 0, art: 'guard', rCls: 'r-common', badge: 'ОБЫЧНЫЙ', bBg: 'rgba(148,163,184,0.2)', bCol: '#cbd5e1', drops: [
+      { name: 'Снежинка (1 ⭐)', val: 1, r: 'blue', w: 60, g: 'flake' },
+      { name: 'Леденец (2 ⭐)', val: 2, r: 'blue', w: 26, g: 'candy' },
+      { name: 'Звёздочка (3 ⭐)', val: 3, r: 'purple', w: 10, g: 'star' },
       { name: 'Подарок (5 ⭐)', val: 5, r: 'pink', w: 3.5, g: 'box' },
       { name: 'Зимний Мишка (15 ⭐)', val: 15, r: 'gold', w: 0.5, g: 'winterBear' }
     ]},
-    { id: 'snowman', name: 'Снеговик', price: 15, art: 'snowman', rCls: 'r-rare', badge: 'РЕДКИЙ', bBg: 'rgba(59,130,246,0.22)', bCol: '#60a5fa', drops: [
-      { name: 'Снежинка (5 ⭐)', val: 5, r: 'blue', w: 52, g: 'flake' },
+    { id: 'golem', name: 'Ледяной Голем', price: 15, art: 'golem', rCls: 'r-rare', badge: 'РЕДКИЙ', bBg: 'rgba(59,130,246,0.22)', bCol: '#60a5fa', drops: [
+      { name: 'Снежинка (5 ⭐)', val: 5, r: 'blue', w: 54, g: 'flake' },
       { name: 'Леденец (10 ⭐)', val: 10, r: 'blue', w: 28, g: 'candy' },
-      { name: 'Зимний Мишка (15 ⭐)', val: 15, r: 'purple', w: 15, g: 'winterBear' },
-      { name: 'Снежный Шар (30 ⭐)', val: 30, r: 'red', w: 4.2, g: 'snowGlobe' },
-      { name: 'Золотой Кубок (60 ⭐)', val: 60, r: 'gold', w: 0.8, g: 'trophy' }
+      { name: 'Зимний Мишка (15 ⭐)', val: 15, r: 'purple', w: 14, g: 'winterBear' },
+      { name: 'Снежный Шар (30 ⭐)', val: 30, r: 'red', w: 3.4, g: 'snowGlobe' },
+      { name: 'Золотой Кубок (60 ⭐)', val: 60, r: 'gold', w: 0.6, g: 'trophy' }
     ]},
-    { id: 'tree', name: 'Новогодняя Ёлочка', price: 25, art: 'tree', rCls: 'r-epic', badge: 'ЭПИК', bBg: 'rgba(168,85,247,0.24)', bCol: '#c084fc', drops: [
-      { name: 'Леденец (10 ⭐)', val: 10, r: 'blue', w: 52, g: 'candy' },
+    { id: 'elf', name: 'Эльфийка Леса', price: 25, art: 'elf', rCls: 'r-epic', badge: 'ЭПИК', bBg: 'rgba(168,85,247,0.24)', bCol: '#c084fc', drops: [
+      { name: 'Леденец (10 ⭐)', val: 10, r: 'blue', w: 54, g: 'candy' },
       { name: 'Зимний Мишка (15 ⭐)', val: 15, r: 'blue', w: 28, g: 'winterBear' },
-      { name: 'Снежный Шар (25 ⭐)', val: 25, r: 'purple', w: 15, g: 'snowGlobe' },
-      { name: 'Золотой Кубок (50 ⭐)', val: 50, r: 'red', w: 4.3, g: 'trophy' },
-      { name: 'Звезда Ёлки (100 ⭐)', val: 100, r: 'gold', w: 0.7, g: 'crown' }
+      { name: 'Снежный Шар (25 ⭐)', val: 25, r: 'purple', w: 14, g: 'snowGlobe' },
+      { name: 'Золотой Кубок (50 ⭐)', val: 50, r: 'red', w: 3.5, g: 'trophy' },
+      { name: 'Корона Эльфа (100 ⭐)', val: 100, r: 'gold', w: 0.5, g: 'crown' }
     ]},
-    { id: 'goat', name: 'Горящая Коза', price: 50, art: 'fireGoat', rCls: 'r-mythic', badge: 'МИФИК', bBg: 'rgba(236,72,153,0.24)', bCol: '#f472b6', drops: [
-      { name: 'Зимний Мишка (15 ⭐)', val: 15, r: 'blue', w: 52, g: 'winterBear' },
+    { id: 'capricorn', name: 'Огненный Козерог', price: 50, art: 'capricorn', rCls: 'r-mythic', badge: 'МИФИК', bBg: 'rgba(236,72,153,0.24)', bCol: '#f472b6', drops: [
+      { name: 'Зимний Мишка (15 ⭐)', val: 15, r: 'blue', w: 55, g: 'winterBear' },
       { name: 'Снежный Шар (30 ⭐)', val: 30, r: 'purple', w: 28, g: 'snowGlobe' },
-      { name: 'Подарок (50 ⭐)', val: 50, r: 'pink', w: 15, g: 'box' },
-      { name: 'Огненный Алмаз (100 ⭐)', val: 100, r: 'red', w: 4.4, g: 'gem' },
-      { name: 'Корона Козы (150 ⭐)', val: 150, r: 'gold', w: 0.6, g: 'crown' }
+      { name: 'Подарок (50 ⭐)', val: 50, r: 'pink', w: 13.5, g: 'box' },
+      { name: 'Огненный Алмаз (100 ⭐)', val: 100, r: 'red', w: 3.1, g: 'gem' },
+      { name: 'Корона Пламени (150 ⭐)', val: 150, r: 'gold', w: 0.4, g: 'crown' }
     ]},
-    { id: 'grinch', name: 'Похититель Гринч', price: 75, art: 'grinch', rCls: 'r-mythic', badge: 'МИФИК+', bBg: 'rgba(16,185,129,0.24)', bCol: '#34d399', drops: [
-      { name: 'Снежный Шар (25 ⭐)', val: 25, r: 'blue', w: 52, g: 'snowGlobe' },
-      { name: 'Мешок Гринча (45 ⭐)', val: 45, r: 'purple', w: 28, g: 'box' },
-      { name: 'Золотой Кубок (75 ⭐)', val: 75, r: 'pink', w: 15, g: 'trophy' },
-      { name: 'Изумруд Гринча (130 ⭐)', val: 130, r: 'red', w: 4.5, g: 'gem' },
-      { name: 'Трофей Гринча (200 ⭐)', val: 200, r: 'gold', w: 0.5, g: 'crown' }
+    { id: 'blizzard', name: 'Повелитель Вьюги', price: 75, art: 'blizzard', rCls: 'r-mythic', badge: 'МИФИК+', bBg: 'rgba(16,185,129,0.24)', bCol: '#34d399', drops: [
+      { name: 'Снежный Шар (25 ⭐)', val: 25, r: 'blue', w: 55, g: 'snowGlobe' },
+      { name: 'Мешок Вьюги (45 ⭐)', val: 45, r: 'purple', w: 28, g: 'box' },
+      { name: 'Золотой Кубок (75 ⭐)', val: 75, r: 'pink', w: 13.5, g: 'trophy' },
+      { name: 'Изумруд (130 ⭐)', val: 130, r: 'red', w: 3.1, g: 'gem' },
+      { name: 'Трофей Вьюги (200 ⭐)', val: 200, r: 'gold', w: 0.4, g: 'crown' }
     ]},
-    { id: 'santa', name: 'Настоящий Санта', price: 100, art: 'santa', rCls: 'r-legend', badge: 'ЛЕГЕНДАРНЫЙ', bBg: 'rgba(239,68,68,0.25)', bCol: '#f87171', drops: [
-      { name: 'Подарок Санты (35 ⭐)', val: 35, r: 'blue', w: 52, g: 'box' },
-      { name: 'Кубок Санты (60 ⭐)', val: 60, r: 'purple', w: 28, g: 'trophy' },
-      { name: 'Кристалл Санты (100 ⭐)', val: 100, r: 'pink', w: 15, g: 'gem' },
-      { name: 'Корона Санты (180 ⭐)', val: 180, r: 'red', w: 4.5, g: 'crown' },
-      { name: 'Джекпот Санты (250 ⭐)', val: 250, r: 'gold', w: 0.5, g: 'crown' }
+    { id: 'king', name: 'Северный Король', price: 100, art: 'king', rCls: 'r-legend', badge: 'ЛЕГЕНДАРНЫЙ', bBg: 'rgba(239,68,68,0.25)', bCol: '#f87171', drops: [
+      { name: 'Подарок Короля (35 ⭐)', val: 35, r: 'blue', w: 55, g: 'box' },
+      { name: 'Кубок Севера (60 ⭐)', val: 60, r: 'purple', w: 28, g: 'trophy' },
+      { name: 'Кристалл (100 ⭐)', val: 100, r: 'pink', w: 13.5, g: 'gem' },
+      { name: 'Корона Севера (180 ⭐)', val: 180, r: 'red', w: 3.1, g: 'crown' },
+      { name: 'Джекпот Севера (250 ⭐)', val: 250, r: 'gold', w: 0.4, g: 'crown' }
     ]},
-    { id: 'krampus', name: 'Крампус', price: 150, art: 'krampus', rCls: 'r-arcana', badge: 'АРКАНА', bBg: 'rgba(245,158,11,0.28)', bCol: '#fbbf24', drops: [
-      { name: 'Кубок Тьмы (50 ⭐)', val: 50, r: 'blue', w: 52, g: 'trophy' },
+    { id: 'krampus', name: 'Демон Крампус', price: 150, art: 'krampus', rCls: 'r-arcana', badge: 'АРКАНА', bBg: 'rgba(245,158,11,0.28)', bCol: '#fbbf24', drops: [
+      { name: 'Кубок Тьмы (50 ⭐)', val: 50, r: 'blue', w: 55, g: 'trophy' },
       { name: 'Рубин Крампуса (90 ⭐)', val: 90, r: 'purple', w: 28, g: 'gem' },
-      { name: 'Корона Крампуса (150 ⭐)', val: 150, r: 'pink', w: 15, g: 'crown' },
-      { name: 'Артефакт (250 ⭐)', val: 250, r: 'red', w: 4.6, g: 'gem' },
-      { name: 'Сокровище Арканы (350 ⭐)', val: 350, r: 'gold', w: 0.4, g: 'crown' }
+      { name: 'Корона Тьмы (150 ⭐)', val: 150, r: 'pink', w: 13.5, g: 'crown' },
+      { name: 'Артефакт (250 ⭐)', val: 250, r: 'red', w: 3.2, g: 'gem' },
+      { name: 'Сокровище Арканы (350 ⭐)', val: 350, r: 'gold', w: 0.3, g: 'crown' }
     ]},
-    { id: 'mythic', name: 'Тайник Админа', price: 9999, art: 'secret', rCls: 'r-arcana', badge: 'СЕКРЕТ', bBg: 'rgba(251,191,36,0.3)', bCol: '#fde047', drops: [
-      { name: 'Корона (100 ⭐)', val: 100, r: 'purple', w: 55, g: 'crown' },
-      { name: 'Алмаз (150 ⭐)', val: 150, r: 'pink', w: 30, g: 'gem' },
-      { name: 'Трон (250 ⭐)', val: 250, r: 'red', w: 12, g: 'crown' },
+    { id: 'mythic', name: 'Тайник Императора', price: 9999, art: 'emperor', rCls: 'r-arcana', badge: 'СЕКРЕТ', bBg: 'rgba(251,191,36,0.3)', bCol: '#fde047', drops: [
+      { name: 'Корона (150 ⭐)', val: 150, r: 'purple', w: 55, g: 'crown' },
+      { name: 'Алмаз (200 ⭐)', val: 200, r: 'pink', w: 30, g: 'gem' },
+      { name: 'Трон (300 ⭐)', val: 300, r: 'red', w: 12, g: 'crown' },
       { name: 'Джекпот (500 ⭐)', val: 500, r: 'gold', w: 3, g: 'crown' }
     ]}
   ];
 
   const SECTORS = [
-    { label: 'МИМО', color: '#1e293b', w: 35, type: 'empty', val: 0 },
+    { label: 'МИМО', color: '#1e293b', w: 38, type: 'empty', val: 0 },
     { label: '+1 ⭐', color: '#0369a1', w: 28, type: 'stars', val: 1 },
-    { label: '+2 ⭐', color: '#4338ca', w: 18, type: 'stars', val: 2 },
-    { label: '+3 ⭐', color: '#7e22ce', w: 10, type: 'stars', val: 3 },
-    { label: '+5 ⭐', color: '#be185d', w: 5, type: 'stars', val: 5 },
-    { label: 'СНЕГОВИК', color: '#047857', w: 2.5, type: 'ticket', val: 'snowman' },
-    { label: 'КОЗА', color: '#b45309', w: 1.2, type: 'ticket', val: 'goat' },
+    { label: '+2 ⭐', color: '#4338ca', w: 17, type: 'stars', val: 2 },
+    { label: '+3 ⭐', color: '#7e22ce', w: 9, type: 'stars', val: 3 },
+    { label: '+5 ⭐', color: '#be185d', w: 4.5, type: 'stars', val: 5 },
+    { label: 'ГОЛЕМ', color: '#047857', w: 2.2, type: 'ticket', val: 'golem' },
+    { label: 'ЭЛЬФ', color: '#b45309', w: 1.0, type: 'ticket', val: 'elf' },
     { label: '+25 ⭐', color: '#dc2626', w: 0.3, type: 'stars', val: 25 }
   ];
-  document.getElementById('splashCasePreview').innerHTML = ARTS.fireGoat;
+  document.getElementById('splashCasePreview').innerHTML = ARTS.capricorn;
   let loadP = 0;
   const spTimer = setInterval(() => {
     loadP = Math.min(100, loadP + 25);
     document.getElementById('splashFill').style.width = loadP + '%';
-    document.getElementById('splashStatus').textContent = loadP < 100 ? ('Загрузка зимних кейсов... ' + loadP + '%') : 'Готово к открытию! 100%';
+    document.getElementById('splashStatus').textContent = loadP < 100 ? ('Загрузка кейсов... ' + loadP + '%') : 'Готово к открытию! 100%';
     if (loadP >= 100) { clearInterval(spTimer); document.getElementById('splashEnterBtn').style.display = 'inline-block'; }
   }, 140);
 
@@ -527,11 +536,11 @@
         const row = mk('div', '', 'display:flex;gap:5px;width:100%');
         const sb = mk('button', '', 'flex:1;padding:6px 4px;border-radius:8px;border:none;background:#16a34a;color:#fff;font-size:10px;font-weight:900;cursor:pointer');
         sb.type = 'button'; sb.textContent = '+' + it.val + ' ⭐'; sb.onclick = () => sellItem(i);
-        const wb = mk('button', '', it.val >= 100
+        const wb = mk('button', '', it.val >= 150
           ? 'flex:1;padding:6px 4px;border-radius:8px;border:1px solid #fbbf24;background:rgba(251,191,36,0.18);color:#fbbf24;font-size:10px;font-weight:900;cursor:pointer'
           : 'flex:1;padding:6px 4px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#64748b;font-size:9.5px;font-weight:800;cursor:pointer');
-        wb.type = 'button'; wb.textContent = it.val >= 100 ? 'Вывод' : 'От 100⭐';
-        wb.onclick = () => it.val >= 100 ? withdrawItem(i) : alert('Вывод подарков по чекам доступен строго от 100 ⭐!');
+        wb.type = 'button'; wb.textContent = it.val >= 150 ? 'Вывод' : 'От 150⭐';
+        wb.onclick = () => it.val >= 150 ? withdrawItem(i) : alert('Вывод подарков по чекам доступен строго от 150 ⭐!');
         row.append(sb, wb); card.append(pic, nm, row); ig.appendChild(card);
       });
     }
@@ -637,7 +646,7 @@
 
     setTimeout(() => {
       clearInterval(tTimer);
-      playWin(win.val >= 100);
+      playWin(win.val >= 150);
       isSpinning = false;
       state.inv.unshift({ ...win });
       saveState(); renderAll(); updateSpinBtn();
@@ -669,7 +678,7 @@
 
   window.withdrawItem = idx => {
     const it = state.inv.at(idx);
-    if (!it || it.val < 100) return;
+    if (!it || it.val < 150) return;
     const code = 'GIFT-' + it.val + 'ST-' + Math.floor(1000 + Math.random() * 9000);
     if (confirm('Оформить вывод подарка «' + it.name + '»?\nТы получишь код чека для отправки админу @Maksyuga.')) {
       state.inv.splice(idx, 1);
