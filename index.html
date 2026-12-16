@@ -738,6 +738,77 @@
   setTimeout(syncCards, 80);
 })();
 </script>
+  <script>
+(function groupCasesAndFixJpeg() {
+  if (window.__sectionsGrouped) return;
+  window.__sectionsGrouped = true;
+
+  const SECTIONS = [
+    { afterIdx: 0, title: '🎁 Бесплатные и стартовые', tag: '0 — 25 ⭐', color: '#4ade80' },
+    { afterIdx: 3, title: '🔥 Классические кейсы', tag: '50 — 200 ⭐', color: '#38bdf8' },
+    { afterIdx: 6, title: '👑 VIP и Аркана кейсы', tag: '350 — 1000 ⭐', color: '#fbbf24' }
+  ];
+
+  // Надёжная загрузка ncase8 и ncase9 в любом формате (.jpg, .jpeg, .png, .webp)
+  function fixAnyExt(imgEl, baseName) {
+    if (!imgEl || imgEl.dataset.extChecked) return;
+    imgEl.dataset.extChecked = '1';
+    const exts = ['.jpg', '.jpeg', '.png', '.webp'];
+    let idx = 0;
+    const tester = new Image();
+    function tryNext() {
+      if (idx >= exts.length) return;
+      const url = baseName + exts[idx++];
+      tester.onload = () => { imgEl.src = url; };
+      tester.onerror = tryNext;
+      tester.src = url;
+    }
+    tryNext();
+  }
+
+  function applySections() {
+    const pImg = document.querySelector('#popperCaseCard img');
+    if (pImg) fixAnyExt(pImg, 'ncase9');
+    const gImg = document.querySelector('#gingerCaseCard img');
+    if (gImg) fixAnyExt(gImg, 'ncase8');
+
+    const cg = document.getElementById('casesGrid');
+    if (!cg) return;
+
+    const cards = Array.from(cg.querySelectorAll('.case-card'));
+    if (cards.length < 9) return;
+    if (cg.querySelector('.sec-divider')) return;
+
+    const topTitle = cg.previousElementSibling;
+    if (topTitle && topTitle.classList.contains('sec-title')) {
+      topTitle.style.display = 'none';
+    }
+
+    SECTIONS.slice().reverse().forEach(sec => {
+      const targetCard = cards[sec.afterIdx];
+      if (!targetCard) return;
+
+      const div = document.createElement('div');
+      div.className = 'sec-divider';
+      div.style.cssText =
+        'grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; ' +
+        'background: rgba(15, 23, 42, 0.85); border: 1px solid ' + sec.color + '; ' +
+        'border-radius: 12px; padding: 8px 12px; margin-top: ' + (sec.afterIdx === 0 ? '0' : '8px') + ';';
+
+      div.innerHTML =
+        '<span style="font-size: 12px; font-weight: 900; color: #fff; text-transform: uppercase; letter-spacing: 0.5px;">' + sec.title + '</span>' +
+        '<span style="font-size: 11px; font-weight: 900; color: ' + sec.color + '; background: rgba(0,0,0,0.4); padding: 2px 8px; border-radius: 7px;">' + sec.tag + '</span>';
+
+      cg.insertBefore(div, targetCard);
+    });
+  }
+
+  setInterval(applySections, 350);
+  setTimeout(applySections, 150);
+})();
+</script>
 </body>
 </html>
+
+
 
