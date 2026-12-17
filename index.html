@@ -800,6 +800,50 @@
     });
   }, 150);
 })();
+</script
+  <script>
+(function instantNoFlickerPhotos() {
+  if (window.__noFlickerPhotos) return;
+  window.__noFlickerPhotos = true;
+
+  const map = {
+    'Бомж 24ч': 'ncase1.jpg?v=5',
+    'Хлопушка': 'ncase9.jpg?v=5',
+    'Санта': 'ncase2.jpg?v=5',
+    'Фура Колы': 'ncase3.jpg?v=5',
+    'Беспредел': 'ncase4.jpg?v=5',
+    'Гринч': 'ncase5.jpg?v=5',
+    'Снегурочка': 'ncase6.jpg?v=5',
+    'Коза 2027': 'ncase7.jpg?v=5',
+    'Пряня 2027': 'ncase8.jpg?v=5'
+  };
+
+  const desc = Object.getOwnPropertyDescriptor(Element.prototype, 'innerHTML');
+  if (desc && desc.set) {
+    Object.defineProperty(Element.prototype, 'innerHTML', {
+      set: function(val) {
+        if (typeof val === 'string' && val.includes('case-art') && val.includes('<svg')) {
+          for (const [name, file] of Object.entries(map)) {
+            if (val.includes(name)) {
+              val = val.replace(/<svg[\s\S]*?<\/svg>/, '<img src="' + file + '" alt="" style="width:100%;height:100%;object-fit:contain;border-radius:10px">');
+              break;
+            }
+          }
+        }
+        return desc.set.call(this, val);
+      },
+      get: desc.get
+    });
+  }
+
+  document.querySelectorAll('#casesGrid .case-card').forEach(card => {
+    const nm = card.querySelector('.case-name');
+    const art = card.querySelector('.case-art');
+    if (nm && art && map[nm.textContent.trim()]) {
+      art.innerHTML = '<img src="' + map[nm.textContent.trim()] + '" alt="" style="width:100%;height:100%;object-fit:contain;border-radius:10px">';
+    }
+  });
+})();
 </script>
 </body>
 </html>
