@@ -942,9 +942,105 @@
   setInterval(wrapSpin, 200);
   wrapSpin();
 })();
+</script><script>
+(function addCaseTicketPromos() {
+  if (window.__ticketPromosReady) return;
+  window.__ticketPromosReady = true;
+
+  const CASE_LIST = [
+    { idx: 1, id: 'free', name: 'Бомж 24ч' },
+    { idx: 2, id: 'popper', name: 'Хлопушка (15 ⭐)' },
+    { idx: 3, id: 'golem', name: 'Санта (25 ⭐)' },
+    { idx: 4, id: 'elf', name: 'Фура Колы (50 ⭐)' },
+    { idx: 5, id: 'capricorn', name: 'Беспредел (100 ⭐)' },
+    { idx: 6, id: 'blizzard', name: 'Гринч (200 ⭐)' },
+    { idx: 7, id: 'king', name: 'Снегурочка (350 ⭐)' },
+    { idx: 8, id: 'krampus', name: 'Коза 2027 (500 ⭐)' },
+    { idx: 9, id: 'ginger', name: 'Пряня 2027 (1000 ⭐)' }
+  ];
+
+  // 1. Добавляем генератор промокодов на билеты внутрь админки MAKS2026
+  const adminModal = document.getElementById('adminModal');
+  if (adminModal && !document.getElementById('genTicketBox')) {
+    const box = document.createElement('div');
+    box.id = 'genTicketBox';
+    box.className = 'card-box';
+    box.innerHTML =
+      '<div style="font-size:12px;font-weight:800;color:#fff;margin-bottom:8px">🎁 Промокод на билет кейса:</div>' +
+      '<div style="display:flex;gap:8px;margin-bottom:8px">' +
+      '<select id="genCaseSel" style="flex:1;padding:10px;border-radius:10px;border:1px solid var(--border);background:#090d16;color:#fff;font-size:13px;font-weight:800;outline:none">' +
+      CASE_LIST.map(c => '<option value="' + c.idx + '">' + c.name + '</option>').join('') +
+      '</select>' +
+      '<button type="button" id="genTixBtn" style="padding:10px 14px;border-radius:10px;border:none;background:#38bdf8;color:#04131c;font-weight:900;font-size:12px;cursor:pointer">Создать</button>' +
+      '</div>' +
+      '<input id="genTixOut" type="text" readonly placeholder="Здесь появится код на кейс..." onclick="this.select()" style="width:100%;padding:9px;border-radius:9px;border:1px dashed var(--gold);background:#060911;color:var(--gold);font-size:13px;font-weight:900;text-align:center;outline:none">';
+
+    const firstCard = adminModal.querySelector('.card-box');
+    if (firstCard && firstCard.nextSibling) {
+      adminModal.insertBefore(box, firstCard.nextSibling);
+    } else {
+      adminModal.appendChild(box);
+    }
+
+    document.getElementById('genTixBtn').onclick = () => {
+      const cIdx = parseInt(document.getElementById('genCaseSel').value, 10);
+      const rem = (cIdx * 251) % 7919;
+      const base = 100000 + Math.floor(Math.random() * 880000);
+      const num = base - (base % 7919) + rem;
+      document.getElementById('genTixOut').value = 'TIX-' + cIdx + '-' + String(num).padStart(6, '0');
+    };
+  }
+
+  // 2. Перехватываем ввод кода TIX-X-XXXXXX в «Секретном коде»
+  const hookPromo = () => {
+    if (typeof window.applyPromoCode !== 'function' || window.applyPromoCode.__tixWrapped) return;
+    const origApply = window.applyPromoCode;
+    const wrapped = function() {
+      const inp = document.getElementById('promoInput');
+      const code = ((inp && inp.value) || '').trim().toUpperCase();
+      const m = code.match(/^TIX-(\d+)-(\d{6})$/);
+      if (m) {
+        inp.value = '';
+        const cIdx = parseInt(m[1], 10);
+        const num = parseInt(m[2], 10);
+        const found = CASE_LIST.find(x => x.idx === cIdx);
+        if (!found || (num % 7919) !== ((cIdx * 251) % 7919)) {
+          alert('Код на кейс недействителен!');
+          return;
+        }
+        const SAVE_KEY = 'psycase_v6_master';
+        const st = JSON.parse(localStorage.getItem(SAVE_KEY) || '{"bal":0,"lastFreeTs":0,"lastWheelTs":0,"inv":[],"tickets":{},"usedCodes":[],"logs":[]}');
+        if (!Array.isArray(st.usedCodes)) st.usedCodes = [];
+        if (st.usedCodes.includes(code)) {
+          alert('Этот код на кейс уже использован!');
+          return;
+        }
+        st.usedCodes.push(code);
+        if (!st.tickets) st.tickets = {};
+        st.tickets[found.id] = (st.tickets[found.id] || 0) + 1;
+        if (!Array.isArray(st.logs)) st.logs = [];
+        const d = new Date(), p = n => String(n).padStart(2, '0');
+        const ts = p(d.getDate()) + '.' + p(d.getMonth() + 1) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+        st.logs.unshift({ time: ts, text: '🎟️ Промокод на кейс «' + found.name + '» (+1 билет)', col: '#fbbf24' });
+        localStorage.setItem(SAVE_KEY, JSON.stringify(st));
+        const tg = window.Telegram && window.Telegram.WebApp;
+        if (tg && tg.CloudStorage) { try { tg.CloudStorage.setItem(SAVE_KEY, JSON.stringify(st)); } catch (e) {} }
+        alert('🎉 Активирован билет на кейс «' + found.name + '»! Обнови или открой кейс в витрине.');
+        location.reload();
+        return;
+      }
+      return origApply.apply(this, arguments);
+    };
+    wrapped.__tixWrapped = true;
+    window.applyPromoCode = wrapped;
+  };
+
+  setInterval(hookPromo, 200);
+  hookPromo();
+})();
 </script>
 </body>
 </html>
 
-
+  
 
