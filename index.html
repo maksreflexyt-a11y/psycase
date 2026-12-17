@@ -313,7 +313,6 @@
     ).join('');
   };
 
-  // Карточки кейсов строятся один раз (фотки не пересоздаются и не мерцают), каждую секунду обновляется только текст цены/таймера
   const buildCasesGrid = () => {
     const g = document.getElementById('casesGrid');
     if (!g) return;
@@ -449,14 +448,8 @@
     const u = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
     const who = u ? ((u.username ? '@' + u.username : u.first_name) + ' (ID: ' + u.id + ')') : 'Игрок Telegram';
     const checkCode = 'GIFT-' + totalVal + 'ST-' + Math.floor(1000 + Math.random() * 9000);
-    const names = itemsList.map(x => '• ' + x.name).join('\n');
-    const msg =
-      '🎁 ЗАЯВКА НА ВЫВОД ПОДАРКОВ (PSYCASE)\n' +
-      '👤 Игрок: ' + who + '\n' +
-      '🕒 Время: ' + nowStr() + '\n' +
-      '📦 Подарки:\n' + names + '\n' +
-      '⭐ Общая сумма: ' + totalVal + ' ⭐\n' +
-      '🔑 Код заявки: ' + checkCode;
+    const names = itemsList.map(x => '• ' + x.name).join(' | ');
+    const msg = '🎁 ЗАЯВКА НА ВЫВОД ПОДАРКОВ (PSYCASE) | Игрок: ' + who + ' | Время: ' + nowStr() + ' | Подарки: ' + names + ' | Сумма: ' + totalVal + ' ⭐ | Код: ' + checkCode;
     const url = 'https://t.me' + encodeURIComponent(msg);
     if (tg && typeof tg.openTelegramLink === 'function') tg.openTelegramLink(url);
     else window.open(url, '_blank');
@@ -646,5 +639,3 @@
 </script>
 </body>
 </html>
-
-
