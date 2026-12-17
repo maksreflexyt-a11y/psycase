@@ -774,9 +774,35 @@
   renderAll();
 })();
 </script>
+  <script>
+(function restoreRealCaseImages() {
+  const map = {
+    'Бомж 24ч': 'ncase1.jpg',
+    'Хлопушка': 'ncase9.jpg',
+    'Санта': 'ncase2.jpg',
+    'Фура Колы': 'ncase3.jpg',
+    'Беспредел': 'ncase4.jpg',
+    'Гринч': 'ncase5.jpg',
+    'Снегурочка': 'ncase6.jpg',
+    'Коза 2027': 'ncase7.jpg',
+    'Пряня 2027': 'ncase8.jpg'
+  };
+  setInterval(() => {
+    document.querySelectorAll('#casesGrid .case-card').forEach(card => {
+      const nm = card.querySelector('.case-name');
+      const art = card.querySelector('.case-art');
+      if (!nm || !art || art.dataset.realImg) return;
+      const file = map[nm.textContent.trim()];
+      if (file) {
+        art.dataset.realImg = '1';
+        art.innerHTML = '<img src="' + file + '?v=3" alt="" style="width:100%;height:100%;object-fit:contain;border-radius:10px">';
+      }
+    });
+  }, 150);
+})();
+</script>
 </body>
 </html>
-
 
 
 
