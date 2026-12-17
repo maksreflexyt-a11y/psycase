@@ -1216,7 +1216,70 @@
   refreshInventoryView();
 })();
 </script>
+  <script>
+(function fixCaseScrollAndButtonTimer() {
+  if (window.__scrollAndBtnFixed) return;
+  window.__scrollAndBtnFixed = true;
+
+  // 1. Включаем плавный скролл вверх-вниз внутри всех модальных окон (кейс, шансы, барабан)
+  const st = document.createElement('style');
+  st.textContent =
+    '.modal-ov { overflow-y: auto !important; -webkit-overflow-scrolling: touch !important; touch-action: pan-y !important; padding-bottom: 44px !important; }' +
+    '#caseModal > *, #oddsModal > *, #wheelModal > * { flex-shrink: 0 !important; }';
+  document.head.appendChild(st);
+
+  // 2. Жестко фиксируем цену и активность кнопки для платных кейсов (чтобы таймер 24ч не перебивал их)
+  const PRICES = {
+    'БОМЖ 24Ч': 0,
+    'ХЛОПУШКА': 15,
+    'САНТА': 25,
+    'ФУРА КОЛЫ': 50,
+    'БЕСПРЕДЕЛ': 100,
+    'ГРИНЧ': 200,
+    'СНЕГУРОЧКА': 350,
+    'КОЗА 2027': 500,
+    'ПРЯНЯ 2027': 1000
+  };
+
+  const IDS = {
+    'БОМЖ 24Ч': 'free',
+    'ХЛОПУШКА': 'popper',
+    'САНТА': 'golem',
+    'ФУРА КОЛЫ': 'elf',
+    'БЕСПРЕДЕЛ': 'capricorn',
+    'ГРИНЧ': 'blizzard',
+    'СНЕГУРОЧКА': 'king',
+    'КОЗА 2027': 'krampus',
+    'ПРЯНЯ 2027': 'ginger'
+  };
+
+  setInterval(() => {
+    const cm = document.getElementById('caseModal');
+    const btn = document.getElementById('spinBtn');
+    const titleEl = document.getElementById('modalCaseTitle');
+    if (!cm || !cm.classList.contains('open') || !btn || !titleEl) return;
+
+    const title = titleEl.textContent.trim().toUpperCase();
+    const price = PRICES[title];
+    const id = IDS[title];
+    if (price === undefined) return;
+
+    const data = JSON.parse(localStorage.getItem('psycase_v6_master') || '{}');
+    const tix = (data.tickets && data.tickets[id]) || 0;
+
+    if (price > 0) {
+      if (tix > 0) {
+        btn.textContent = 'ОТКРЫТЬ ПО БИЛЕТУ (' + tix + ')';
+      } else if (btn.textContent.includes(':') || btn.textContent.includes('ОЖИДАНИЕ') || btn.textContent.includes('БЕСПЛАТНО')) {
+        btn.textContent = 'ОТКРЫТЬ ЗА ' + price + ' ⭐';
+        btn.disabled = false;
+      }
+    }
+  }, 150);
+})();
+</script>
 </body>
 </html>
+
 
 
