@@ -809,6 +809,140 @@
   }
 })();
 </script>
+  <script>
+(function patchTopupWithdrawAndAudio() {
+  if (window.__topupAndAudioPatched) return;
+  window.__topupAndAudioPatched = true;
+
+  const tg = window.Telegram && window.Telegram.WebApp;
+  const openTgAdmin = (text) => {
+    const base = 'https://' + 't.me/' + 'Maksyuga?text=';
+    const url = base + encodeURIComponent(text);
+    if (tg && typeof tg.openTelegramLink === 'function') tg.openTelegramLink(url);
+    else window.open(url, '_blank');
+  };
+
+  // 1. Починка кнопок пополнения баланса (50, 150, 300, 500 ⭐)
+  window.openTopup = (amt) => {
+    const u = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
+    const who = u ? (u.username ? '@' + u.username : u.first_name) : 'Игрок';
+    openTgAdmin('Привет! Хочу пополнить баланс PSYCASE на ' + amt + ' ⭐ (Мой ник: ' + who + ')');
+  };
+
+  // 2. Починка открытия лички @Maksyuga при выводе подарков от 150 ⭐
+  const origOpenTg = tg && tg.openTelegramLink ? tg.openTelegramLink.bind(tg) : null;
+  if (tg) {
+    tg.openTelegramLink = (u) => {
+      if (typeof u === 'string' && (u.startsWith('https://t.me%') || u === 'https://t.me')) {
+        const encodedPart = u.replace(/^https:\/\/t\.me/, '');
+        u = 'https://' + 't.me/' + 'Maksyuga?text=' + encodedPart;
+      }
+      if (origOpenTg) origOpenTg(u);
+      else window.open(u, '_blank');
+    };
+  }
+
+  // 3. Автоподбор фотки для «Хлопушки»
+  document.querySelectorAll('#casesGrid .case-card').forEach(card => {
+    const nm = card.querySelector('.case-name');
+    const img = card.querySelector('.case-art img');
+    if (nm && img && nm.textContent.trim() === 'Хлопушка') {
+      const exts = ['ncase9.jpg', 'ncase9.png', 'ncase9.jpeg', 'ncase9.webp'];
+      let i = 0;
+      img.onerror = () => { if (++i < exts.length) img.src = exts[i] + '?v=10'; };
+      img.src = exts[0] + '?v=10';
+    }
+  });
+
+  // 4. Звуки нажатия + тики CS:GO + фейерверк при реальном открытии «Хлопушки»
+  let ctx = null;
+  const getCtx = () => {
+    try {
+      ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+      if (ctx.state === 'suspended') ctx.resume();
+    } catch (e) {}
+    return ctx;
+  };
+  ['touchstart', 'click'].forEach(ev => document.addEventListener(ev, getCtx, { passive: true }));
+
+  const tone = (f, dur, type, vol, delay) => {
+    const c = getCtx();
+    if (!c) return;
+    const t0 = c.currentTime + (delay || 0);
+    const o = c.createOscillator(), g = c.createGain();
+    o.type = type || 'sine';
+    o.frequency.setValueAtTime(f, t0);
+    g.gain.setValueAtTime(vol || 0.14, t0);
+    g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+    o.connect(g); g.connect(c.destination);
+    o.start(t0); o.stop(t0 + dur);
+  };
+
+  document.addEventListener('click', e => {
+    if (e.target.closest('.case-card, .nav-btn, .wheel-btn, .pkg-btn')) {
+      tone(540, 0.045, 'triangle', 0.13, 0);
+      tone(820, 0.04, 'sine', 0.09, 0.025);
+    }
+  });
+
+  function launchFirework() {
+    const wrap = document.querySelector('#caseModal .roulette-wrap') || document.getElementById('caseModal');
+    if (!wrap) return;
+    const r = wrap.getBoundingClientRect();
+    const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    const cols = ['#fbbf24', '#ef4444', '#38bdf8', '#ec4899', '#4ade80', '#a855f7'];
+    tone(190, 0.14, 'sawtooth', 0.28, 0);
+    [0.14, 0.24, 0.34, 0.44, 0.56].forEach((dl, k) => tone(1050 + k * 210, 0.2, 'sine', 0.12, dl));
+    for (let i = 0; i < 40; i++) {
+      const p = document.createElement('div');
+      const a = (Math.PI * 2 * i) / 40 + Math.random() * 0.2;
+      const dist = 55 + Math.random() * 110;
+      const col = cols[i % cols.length];
+      p.style.cssText = 'position:fixed;left:' + cx + 'px;top:' + cy + 'px;width:7px;height:7px;border-radius:50%;background:' + col + ';box-shadow:0 0 8px ' + col + ';pointer-events:none;z-index:999;transition:transform 0.85s cubic-bezier(0.16,1,0.3,1),opacity 0.85s ease;';
+      document.body.appendChild(p);
+      requestAnimationFrame(() => {
+        p.style.transform = 'translate(' + (Math.cos(a) * dist) + 'px,' + (Math.sin(a) * dist - 18) + 'px) scale(0.3)';
+        p.style.opacity = '0';
+      });
+      setTimeout(() => p.remove(), 900);
+    }
+  }
+
+  function playCsgoTicks() {
+    let elapsed = 0, stepMs = 42;
+    const tick = () => {
+      if (elapsed >= 4550) return;
+      tone(1150, 0.028, 'triangle', 0.11, 0);
+      elapsed += stepMs;
+      stepMs = Math.min(350, Math.round(stepMs * 1.078));
+      setTimeout(tick, stepMs);
+    };
+    tick();
+  }
+
+  const wrapSpin = () => {
+    if (typeof window.startSpin !== 'function' || window.startSpin.__v3Wrapped) return;
+    const orig = window.startSpin;
+    const fn = function() {
+      const strip = document.getElementById('rouletteStrip');
+      const prev = strip ? strip.style.transform : '';
+      orig.apply(this, arguments);
+      setTimeout(() => {
+        const now = strip ? strip.style.transform : '';
+        const title = (document.getElementById('modalCaseTitle')?.textContent || '').toUpperCase();
+        if (now && now !== prev && now !== 'translateX(0px)') {
+          playCsgoTicks();
+          if (title.includes('ХЛОПУШКА')) launchFirework();
+        }
+      }, 40);
+    };
+    fn.__v3Wrapped = true;
+    window.startSpin = fn;
+  };
+  setInterval(wrapSpin, 200);
+  wrapSpin();
+})();
+</script>
 </body>
 </html>
 
