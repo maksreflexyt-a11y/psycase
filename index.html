@@ -750,7 +750,67 @@
   renderAll();
 })();
 </script>
+  <script>
+(function fixPopperPhotoAndAudioUnlock() {
+  // 1. Автоподбор твоей фотки для «Хлопушки» (ncase9.jpg / ncase9.png / ncase9.jpeg)
+  document.querySelectorAll('#casesGrid .case-card').forEach(card => {
+    const nm = card.querySelector('.case-name');
+    const img = card.querySelector('.case-art img');
+    if (nm && img && nm.textContent.trim() === 'Хлопушка') {
+      const variants = ['ncase9.jpg', 'ncase9.png', 'ncase9.jpeg', 'ncase9.webp'];
+      let idx = 0;
+      img.onerror = () => {
+        idx++;
+        if (idx < variants.length) img.src = variants[idx] + '?v=8';
+      };
+      img.src = variants[0] + '?v=8';
+    }
+  });
+
+  // 2. Разблокировка звука в Telegram WebApp при любом первом касании экрана
+  let ctx = null;
+  const unlock = () => {
+    try {
+      ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+      if (ctx.state === 'suspended') ctx.resume();
+    } catch (e) {}
+  };
+  document.addEventListener('touchstart', unlock, { passive: true });
+  document.addEventListener('click', unlock, { passive: true });
+
+  // 3. Усиленный звук при нажатии на кнопку «ОТКРЫТЬ» в любом кейсе
+  const spinBtn = document.getElementById('spinBtn');
+  if (spinBtn) {
+    spinBtn.addEventListener('click', () => {
+      unlock();
+      if (!ctx) return;
+      const title = (document.getElementById('modalCaseTitle')?.textContent || '').toUpperCase();
+      const tone = (f, d, t, v, dl) => {
+        const t0 = ctx.currentTime + (dl || 0);
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = t || 'sine'; o.frequency.setValueAtTime(f, t0);
+        g.gain.setValueAtTime(v || 0.15, t0); g.gain.exponentialRampToValueAtTime(0.001, t0 + d);
+        o.connect(g); g.connect(ctx.destination); o.start(t0); o.stop(t0 + d);
+      };
+      if (title.includes('БОМЖ')) {
+        tone(130, 0.35, 'sawtooth', 0.18, 0.02);
+        tone(90, 0.45, 'triangle', 0.2, 0.22);
+      } else if (title.includes('ХЛОПУШКА')) {
+        tone(220, 0.12, 'sawtooth', 0.28, 0.01);
+        [0.18, 0.28, 0.38, 0.48, 0.58].forEach((dl, k) => tone(980 + k * 220, 0.18, 'sine', 0.12, dl));
+      } else if (title.includes('САНТА')) {
+        [146, 130, 110].forEach((f, i) => tone(f, 0.26, 'sawtooth', 0.18, i * 0.26));
+        [1318, 1568, 2093].forEach((f, i) => tone(f, 0.22, 'sine', 0.1, 0.1 + i * 0.15));
+      } else {
+        tone(340, 0.15, 'triangle', 0.18, 0.02);
+        tone(560, 0.24, 'sine', 0.18, 0.12);
+      }
+    }, true);
+  }
+})();
+</script>
 </body>
 </html>
+
 
 
