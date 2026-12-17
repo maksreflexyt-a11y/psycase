@@ -630,6 +630,79 @@
   renderAll();
 })();
 </script>
+  <script>
+(function enablePopperFireworkSound() {
+  if (window.__popperFireworkReady) return;
+  window.__popperFireworkReady = true;
+
+  let ctx = null;
+  function getCtx() {
+    if (!ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) ctx = new AC();
+    }
+    if (ctx && ctx.state === 'suspended') ctx.resume();
+    return ctx;
+  }
+
+  function playFirework() {
+    const c = getCtx();
+    if (!c) return;
+    const t = c.currentTime;
+
+    // 1. Свист взлетающей ракеты перед хлопком
+    const osc = c.createOscillator();
+    const og = c.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(450, t);
+    osc.frequency.exponentialRampToValueAtTime(1450, t + 0.16);
+    og.gain.setValueAtTime(0.14, t);
+    og.gain.exponentialRampToValueAtTime(0.001, t + 0.17);
+    osc.connect(og);
+    og.connect(c.destination);
+    osc.start(t);
+    osc.stop(t + 0.18);
+
+    // 2. Громкий хлопок хлопушки + треск искр фейерверка
+    const len = Math.floor(c.sampleRate * 0.75);
+    const buf = c.createBuffer(1, len, c.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) {
+      const env = Math.pow(1 - i / len, 2.2);
+      const crackle = (i > c.sampleRate * 0.08 && Math.random() < 0.045) ? (Math.random() * 2 - 1) * 1.4 : 0;
+      data[i] = ((Math.random() * 2 - 1) * 0.7 + crackle) * env;
+    }
+
+    const noise = c.createBufferSource();
+    noise.buffer = buf;
+
+    const filter = c.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(1100, t + 0.15);
+    filter.Q.setValueAtTime(0.7, t + 0.15);
+
+    const ng = c.createGain();
+    ng.gain.setValueAtTime(0.45, t + 0.15);
+    ng.gain.exponentialRampToValueAtTime(0.001, t + 0.9);
+
+    noise.connect(filter);
+    filter.connect(ng);
+    ng.connect(c.destination);
+    noise.start(t + 0.15);
+  }
+
+  const spinBtn = document.getElementById('spinBtn');
+  if (spinBtn) {
+    spinBtn.addEventListener('click', () => {
+      const title = (document.getElementById('modalCaseTitle') || {}).textContent || '';
+      if (title.includes('ХЛОПУШКА')) {
+        playFirework();
+      }
+    }, true);
+  }
+})();
+</script>
 </body>
 </html>
+
 
