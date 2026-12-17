@@ -9,7 +9,8 @@
   :root { --card:#0e1422; --card2:#151e32; --border:#253350; --gold:#fbbf24; --cyan:#38bdf8; --text:#f8fafc; --muted:#94a3b8; }
   * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; user-select:none; }
   body { background:radial-gradient(circle at 50% -10%,#1e3a8a 0%,#0b1120 48%,#05080f 100%); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; height:100vh; overflow:hidden; display:flex; flex-direction:column; }
-  #splashScreen { position:fixed; inset:0; z-index:500; background:radial-gradient(circle at 50% 28%,#1d4ed8 0%,#0f172a 55%,#050811 100%); display:flex; flex-direction:column; align-items:center; justify-content:center; padding:20px; text-align:center; }
+  #splashScreen { position:fixed; inset:0; z-index:500; background:radial-gradient(circle at 50% 20%,#1e40af 0%,#0f172a 55%,#030712 100%); display:flex; flex-direction:column; align-items:center; justify-content:center; padding:20px; text-align:center; overflow:hidden; }
+  @keyframes nyFall { 0% { transform:translateY(-20px) rotate(0deg); } 100% { transform:translateY(105vh) rotate(360deg); } }
   .topbar { display:flex; align-items:center; justify-content:space-between; gap:6px; padding:11px 12px; background:rgba(9,13,22,0.95); border-bottom:1px solid var(--border); z-index:20; }
   .brand { font-weight:900; font-size:15px; } .brand span { color:var(--gold); }
   .wheel-btn { background:linear-gradient(135deg,#0284c7,#1d4ed8); border:1.5px solid #38bdf8; border-radius:10px; padding:5px 9px; color:#fff; font-size:11px; font-weight:900; cursor:pointer; }
@@ -47,7 +48,22 @@
 </head>
 <body>
   <div id="splashScreen">
-    <div style="font-size:56px;margin-bottom:8px">🎄</div>
+    <div style="margin-bottom:8px">
+      <svg viewBox="0 0 320 200" width="290" height="180" style="filter:drop-shadow(0 12px 24px rgba(251,191,36,0.35))">
+        <path d="M10,180 Q95,158 160,174 Q225,158 310,180 L310,200 L10,200 Z" fill="#e2e8f0" opacity="0.92"/>
+        <polygon points="160,24 118,76 202,76" fill="#10b981" stroke="#a7f3d0" stroke-width="1.5"/>
+        <polygon points="160,52 104,114 216,114" fill="#059669" stroke="#a7f3d0" stroke-width="1.5"/>
+        <polygon points="160,82 88,156 232,156" fill="#047857" stroke="#a7f3d0" stroke-width="1.5"/>
+        <rect x="149" y="156" width="22" height="18" rx="3" fill="#78350f"/>
+        <polygon points="160,6 165,17 177,19 168,27 171,39 160,33 149,39 152,27 143,19 155,17" fill="#fde047"/>
+        <circle cx="144" cy="64" r="4.5" fill="#ef4444"/><circle cx="176" cy="68" r="4.5" fill="#38bdf8"/>
+        <circle cx="132" cy="100" r="5" fill="#fbbf24"/><circle cx="186" cy="98" r="5" fill="#ec4899"/>
+        <circle cx="120" cy="138" r="5.5" fill="#38bdf8"/><circle cx="160" cy="132" r="5.5" fill="#ef4444"/><circle cx="198" cy="140" r="5.5" fill="#fde047"/>
+        <rect x="46" y="142" width="56" height="40" rx="8" fill="#1e293b" stroke="#fbbf24" stroke-width="2.5"/><rect x="46" y="155" width="56" height="6" fill="#fbbf24"/>
+        <rect x="218" y="148" width="34" height="30" rx="5" fill="#e11d48" stroke="#fecdd3" stroke-width="1.8"/><rect x="232" y="148" width="6" height="30" fill="#fde047"/>
+        <rect x="256" y="156" width="26" height="24" rx="4" fill="#2563eb" stroke="#bfdbfe" stroke-width="1.5"/><rect x="267" y="156" width="4" height="24" fill="#fbbf24"/>
+      </svg>
+    </div>
     <div style="font-size:24px;font-weight:900">PSY<span style="color:var(--gold)">CASE</span></div>
     <div style="font-size:12px;color:var(--cyan);margin:6px 0 16px">Зимние кейсы & Подарки Telegram</div>
     <button type="button" class="btn-main" style="max-width:230px" onclick="document.getElementById('splashScreen').style.display='none'">🎄 ИГРАТЬ</button>
@@ -61,19 +77,11 @@
 
   <div class="pages-viewport" id="viewport">
     <div class="pages-track" id="pagesTrack">
+      <div class="page"><div class="cases-grid" id="casesGrid"></div></div>
       <div class="page">
-        <div class="sec-title"><span>🎁 Кейсы с подарками (7)</span><span style="color:var(--gold)">← Свайп →</span></div>
-        <div class="cases-grid" id="casesGrid"></div>
-      </div>
-
-      <div class="page">
-        <div class="sec-title">
-          <span>📦 Инвентарь (Вывод от 150 ⭐)</span>
-          <button type="button" onclick="sellAllItems()" style="background:#1e293b;color:var(--gold);border:1px solid var(--gold);border-radius:8px;padding:3px 8px;font-size:10px;font-weight:900;cursor:pointer">Продать всё</button>
-        </div>
+        <div class="sec-title"><span>📦 Инвентарь (Вывод от 150 ⭐)</span><button type="button" onclick="sellAllItems()" style="background:#1e293b;color:var(--gold);border:1px solid var(--gold);border-radius:8px;padding:3px 8px;font-size:10px;font-weight:900;cursor:pointer">Продать всё</button></div>
         <div class="cases-grid" id="invGrid"></div>
       </div>
-
       <div class="page">
         <div class="sec-title"><span>⭐ Пополнение баланса</span></div>
         <div class="card-box">
@@ -85,12 +93,8 @@
             <button type="button" class="pkg-btn" onclick="alert('Для пополнения на 500 ⭐ напиши @Maksyuga')">500 ⭐<span>Магнат</span></button>
           </div>
         </div>
-
         <div class="sec-title"><span>🔐 Секретный код</span></div>
-        <div class="card-box">
-          <input id="promoInput" type="password" placeholder="Введи код..." style="width:100%;padding:11px;border-radius:11px;border:1.5px solid var(--border);background:#0a0d14;color:#fff;font-size:13px;font-weight:700;margin-bottom:8px;outline:none">
-          <button type="button" class="btn-main" onclick="applyPromoCode()">Подтвердить</button>
-        </div>
+        <div class="card-box"><input id="promoInput" type="password" placeholder="Введи код..." style="width:100%;padding:11px;border-radius:11px;border:1.5px solid var(--border);background:#0a0d14;color:#fff;font-size:13px;font-weight:700;margin-bottom:8px;outline:none"><button type="button" class="btn-main" onclick="applyPromoCode()">Подтвердить</button></div>
       </div>
     </div>
   </div>
@@ -151,10 +155,7 @@
     </div>
     <div class="card-box" style="border-color:var(--gold);display:flex;flex-direction:column;gap:10px">
       <div style="font-size:12px;font-weight:800;color:#fbbf24">🎟️ Промокод на любое кол-во ⭐ (от 1):</div>
-      <div style="display:flex;gap:6px">
-        <input id="genStarsAmt" type="number" min="1" placeholder="Кол-во ⭐" style="flex:1;padding:9px;border-radius:10px;border:1.5px solid #38bdf8;background:#0a0d14;color:#fff;font-size:12px;font-weight:800;outline:none">
-        <button type="button" onclick="generateCustomPromo()" style="padding:9px 12px;border-radius:10px;border:none;background:#22c55e;color:#fff;font-size:12px;font-weight:900;cursor:pointer">Создать</button>
-      </div>
+      <div style="display:flex;gap:6px"><input id="genStarsAmt" type="number" min="1" placeholder="Кол-во ⭐" style="flex:1;padding:9px;border-radius:10px;border:1.5px solid #38bdf8;background:#0a0d14;color:#fff;font-size:12px;font-weight:800;outline:none"><button type="button" onclick="generateCustomPromo()" style="padding:9px 12px;border-radius:10px;border:none;background:#22c55e;color:#fff;font-size:12px;font-weight:900;cursor:pointer">Создать</button></div>
       <input id="genPromoOut" type="text" readonly placeholder="Код появится здесь..." style="width:100%;padding:9px;border-radius:10px;border:1px dashed #fbbf24;background:#0f172a;color:#fde047;font-size:13px;font-weight:900;text-align:center;outline:none">
       <button type="button" class="btn-main" onclick="adminAddStars(100)">+100 ⭐ себе</button>
       <button type="button" class="btn-main" onclick="adminResetTimer()" style="background:#0284c7;color:#fff">Сбросить таймеры 24ч</button>
@@ -167,7 +168,7 @@
   if (tg) { tg.ready(); tg.expand(); }
   const cloud = tg && tg.CloudStorage;
 
-  const SAVE_KEY = 'psycase_v5_clean';
+  const SAVE_KEY = 'psycase_v6_master';
   let state = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null') || {
     bal: 0, lastFreeTs: 0, lastWheelTs: 0, inv: [], tickets: {}, usedCodes: []
   };
@@ -191,6 +192,14 @@
         } catch (e) {}
       }
     });
+  }
+
+  const sp = document.getElementById('splashScreen');
+  for (let i = 0; i < 24; i++) {
+    const f = document.createElement('div');
+    f.textContent = i % 3 === 0 ? '✦' : '❄';
+    f.style.cssText = 'position:absolute;top:-20px;left:' + (Math.random() * 100) + '%;color:rgba(255,255,255,0.55);font-size:' + (10 + Math.random() * 10) + 'px;pointer-events:none;animation:nyFall ' + (4 + Math.random() * 6) + 's linear ' + (-Math.random() * 6) + 's infinite';
+    sp.appendChild(f);
   }
 
   let audioCtx = null;
@@ -225,20 +234,20 @@
   function playTick() {
     const c = getCtx(); if (!c) return;
     const t = c.currentTime, o = c.createOscillator(), g = c.createGain();
-    o.type = 'triangle'; o.frequency.setValueAtTime(1220, t); o.frequency.exponentialRampToValueAtTime(240, t + 0.03);
-    g.gain.setValueAtTime(0.22, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.033);
-    o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + 0.036);
+    o.type = 'triangle'; o.frequency.setValueAtTime(540, t); o.frequency.exponentialRampToValueAtTime(95, t + 0.028);
+    g.gain.setValueAtTime(0.28, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.032);
+    o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + 0.035);
   }
 
   function playWin(isRare) {
     const c = getCtx(); if (!c) return;
     const t = c.currentTime;
-    const notes = isRare ? [523.25, 659.25, 783.99, 1046.5, 1318.5] : [440, 554.37, 659.25, 880];
+    const notes = isRare ? [330, 440, 659.25, 880, 1318.5] : [330, 493.88, 659.25, 880];
     notes.forEach((f, i) => {
       const o = c.createOscillator(), g = c.createGain();
-      o.type = 'triangle'; o.frequency.setValueAtTime(f, t + i * 0.065);
-      g.gain.setValueAtTime(0.2, t + i * 0.065); g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.065 + 0.5);
-      o.connect(g); g.connect(c.destination); o.start(t + i * 0.065); o.stop(t + i * 0.065 + 0.54);
+      o.type = 'triangle'; o.frequency.setValueAtTime(f, t + i * 0.06);
+      g.gain.setValueAtTime(0.2, t + i * 0.06); g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.06 + 0.5);
+      o.connect(g); g.connect(c.destination); o.start(t + i * 0.06); o.stop(t + i * 0.06 + 0.54);
     });
   }
 
@@ -251,67 +260,82 @@
     candy: '<svg viewBox="0 0 64 56" width="54" height="48"><rect x="30" y="28" width="4" height="22" rx="2" fill="#f8fafc"/><circle cx="32" cy="22" r="15" fill="#ec4899" stroke="#fbcfe8" stroke-width="2"/><path d="M32,22 m-10,0 a10,10 0 1,0 20,0 a6,6 0 1,0 -12,0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>',
     star: '<svg viewBox="0 0 64 56" width="54" height="48"><polygon points="32,6 39,20 54,22 43,33 46,48 32,41 18,48 21,33 10,22 25,20" fill="#fbbf24" stroke="#fef9c3" stroke-width="1.5"/></svg>',
     cake: '<svg viewBox="0 0 64 56" width="54" height="48"><rect x="14" y="26" width="36" height="20" rx="5" fill="#f43f5e" stroke="#fecdd3" stroke-width="1.8"/><path d="M14,32 Q23,38 32,32 Q41,38 50,32" fill="none" stroke="#fff" stroke-width="3"/><circle cx="32" cy="18" r="5" fill="#ef4444"/></svg>',
-    bear: '<svg viewBox="0 0 64 56" width="56" height="50"><circle cx="20" cy="16" r="7" fill="#b45309" stroke="#fde047" stroke-width="1.5"/><circle cx="44" cy="16" r="7" fill="#b45309" stroke="#fde047" stroke-width="1.5"/><circle cx="32" cy="28" r="16" fill="#d97706" stroke="#fbbf24" stroke-width="1.8"/><ellipse cx="32" cy="32" rx="7" ry="5.5" fill="#fef3c7"/><circle cx="27" cy="25" r="2" fill="#0f172a"/><circle cx="37" cy="25" r="2" fill="#0f172a"/><path d="M21,41 Q32,46 43,41 L45,48 Q32,52 19,48 Z" fill="#ef4444" stroke="#fff" stroke-width="1.2"/></svg>',
+    bear: '<svg viewBox="0 0 64 56" width="56" height="50"><circle cx="20" cy="16" r="7" fill="#b45309" stroke="#fde047" stroke-width="1.5"/><circle cx="44" cy="16" r="7" fill="#b45309" stroke="#fde047" stroke-width="1.5"/><circle cx="32" cy="28" r="16" fill="#d97706" stroke="#fbbf24" stroke-width="1.8"/><ellipse cx="32" cy="32" rx="7" ry="5.5" fill="#fef3c7"/><circle cx="27" cy="25" r="2" fill="#0f172a"/><circle cx="37" cy="25" r="2" fill="#0f172a"/></svg>',
     globe: '<svg viewBox="0 0 64 56" width="54" height="48"><circle cx="32" cy="25" r="18" fill="#0284c7" stroke="#bae6fd" stroke-width="2"/><polygon points="32,13 24,29 40,29" fill="#4ade80"/><rect x="20" y="41" width="24" height="7" rx="3" fill="#b45309" stroke="#fbbf24" stroke-width="1.5"/></svg>',
-    rose: '<svg viewBox="0 0 64 56" width="54" height="48"><rect x="30" y="28" width="4" height="22" fill="#16a34a"/><circle cx="32" cy="20" r="13" fill="#e11d48" stroke="#fda4af" stroke-width="1.8"/><path d="M25,20 Q32,12 39,20 Q32,27 25,20" fill="none" stroke="#ffe4e6" stroke-width="2"/></svg>',
-    lantern: '<svg viewBox="0 0 64 56" width="54" height="48"><rect x="22" y="16" width="20" height="26" rx="5" fill="#f59e0b" stroke="#fef08a" stroke-width="2"/><circle cx="32" cy="29" r="7" fill="#fffbeb"/><path d="M26,16 L32,9 L38,16 M24,42 L40,42" stroke="#b45309" stroke-width="3"/></svg>',
+    rose: '<svg viewBox="0 0 64 56" width="54" height="48"><rect x="30" y="28" width="4" height="22" fill="#16a34a"/><circle cx="32" cy="20" r="13" fill="#e11d48" stroke="#fda4af" stroke-width="1.8"/></svg>',
+    lantern: '<svg viewBox="0 0 64 56" width="54" height="48"><rect x="22" y="16" width="20" height="26" rx="5" fill="#f59e0b" stroke="#fef08a" stroke-width="2"/><circle cx="32" cy="29" r="7" fill="#fffbeb"/></svg>',
     heart: '<svg viewBox="0 0 64 56" width="54" height="48"><path d="M32,47 C14,35 10,20 20,13 C26,9 32,15 32,18 C32,15 38,9 44,13 C54,20 50,35 32,47 Z" fill="#ec4899" stroke="#fbcfe8" stroke-width="2"/></svg>',
     ring: '<svg viewBox="0 0 64 56" width="54" height="48"><circle cx="32" cy="34" r="13" fill="none" stroke="#fbbf24" stroke-width="5"/><polygon points="32,7 41,18 32,25 23,18" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1.5"/></svg>',
-    crystal: '<svg viewBox="0 0 64 56" width="54" height="48"><polygon points="32,5 48,22 40,49 24,49 16,22" fill="#06b6d4" stroke="#cffafe" stroke-width="2"/><polygon points="32,5 40,22 32,49 24,22" fill="#67e8f9"/></svg>',
+    crystal: '<svg viewBox="0 0 64 56" width="54" height="48"><polygon points="32,5 48,22 40,49 24,49 16,22" fill="#06b6d4" stroke="#cffafe" stroke-width="2"/></svg>',
     fireHeart: '<svg viewBox="0 0 64 56" width="54" height="48"><path d="M32,48 C13,35 9,19 20,12 C26,8 32,14 32,17 C32,14 38,8 44,12 C55,19 51,35 32,48 Z" fill="#ef4444" stroke="#fde047" stroke-width="2"/></svg>',
-    shard: '<svg viewBox="0 0 64 56" width="54" height="48"><polygon points="32,6 46,24 38,48 26,48 18,24" fill="#a855f7" stroke="#f3e8ff" stroke-width="2"/><polygon points="32,6 38,24 32,48 26,24" fill="#d8b4fe"/></svg>',
-    phoenix: '<svg viewBox="0 0 64 56" width="54" height="48"><path d="M12,24 Q24,14 32,26 Q40,14 52,24 Q42,36 32,48 Q22,36 12,24 Z" fill="#38bdf8" stroke="#e0f2fe" stroke-width="2"/><circle cx="32" cy="22" r="5" fill="#fde047"/></svg>',
-    dragon: '<svg viewBox="0 0 64 56" width="54" height="48"><path d="M16,44 Q20,16 38,18 Q50,20 48,34 Q39,28 33,38 Q42,42 38,48 L18,48 Z" fill="#f59e0b" stroke="#fef08a" stroke-width="2"/><polygon points="30,18 24,8 35,14" fill="#ef4444"/><circle cx="39" cy="25" r="2.5" fill="#38bdf8"/></svg>'
+    shard: '<svg viewBox="0 0 64 56" width="54" height="48"><polygon points="32,6 46,24 38,48 26,48 18,24" fill="#a855f7" stroke="#f3e8ff" stroke-width="2"/></svg>',
+    phoenix: '<svg viewBox="0 0 64 56" width="54" height="48"><path d="M12,24 Q24,14 32,26 Q40,14 52,24 Q42,36 32,48 Q22,36 12,24 Z" fill="#38bdf8" stroke="#e0f2fe" stroke-width="2"/></svg>',
+    dragon: '<svg viewBox="0 0 64 56" width="54" height="48"><path d="M16,44 Q20,16 38,18 Q50,20 48,34 Q39,28 33,38 Q42,42 38,48 L18,48 Z" fill="#f59e0b" stroke="#fef08a" stroke-width="2"/></svg>',
+    crown: '<svg viewBox="0 0 64 56" width="54" height="48"><polygon points="12,44 12,18 24,30 32,10 40,30 52,18 52,44" fill="#fbbf24" stroke="#fef9c3" stroke-width="2"/></svg>'
   };
   const CASES = [
-    { id: 'free', name: 'Морозный Страж 24ч', img: 'case1', price: 0, rCls: 'r-common', badge: 'ОБЫЧНЫЙ', bCol: '#cbd5e1', drops: [
+    { id: 'free', name: 'Бомж 24ч', img: 'ncase1', price: 0, rCls: 'r-common', badge: 'ОБЫЧНЫЙ', bCol: '#cbd5e1', drops: [
       { name: 'Снежинка (1 ⭐)', val: 1, col: '#94a3b8', rName: 'Обычный', w: 58, icon: 'flake' },
       { name: 'Леденец (2 ⭐)', val: 2, col: '#3b82f6', rName: 'Редкий', w: 27, icon: 'candy' },
       { name: 'Звёздочка (3 ⭐)', val: 3, col: '#a855f7', rName: 'Эпик', w: 11, icon: 'star' },
       { name: 'Сладкий Тортик (5 ⭐)', val: 5, col: '#ec4899', rName: 'Мифик', w: 3.5, icon: 'cake' },
       { name: 'Плюшевый Мишка (15 ⭐)', val: 15, col: '#eab308', rName: 'Легендарный', w: 0.5, icon: 'bear' }
     ]},
-    { id: 'golem', name: 'Ледяной Голем', img: 'case2', price: 25, rCls: 'r-rare', badge: 'РЕДКИЙ', bCol: '#60a5fa', drops: [
+    { id: 'popper', name: 'Хлопушка', img: 'ncase9', price: 15, rCls: 'r-common', badge: 'ОБЫЧНЫЙ+', bCol: '#38bdf8', drops: [
+      { name: 'Снежинка (5 ⭐)', val: 5, col: '#94a3b8', rName: 'Обычный', w: 60, icon: 'flake' },
+      { name: 'Леденец (8 ⭐)', val: 8, col: '#3b82f6', rName: 'Редкий', w: 25, icon: 'candy' },
+      { name: 'Звёздочка (12 ⭐)', val: 12, col: '#a855f7', rName: 'Эпик', w: 11.5, icon: 'star' },
+      { name: 'Плюшевый Мишка (20 ⭐)', val: 20, col: '#ef4444', rName: 'Мифик', w: 3.0, icon: 'bear' },
+      { name: 'Снежный Шар (50 ⭐)', val: 50, col: '#eab308', rName: 'Легендарный', w: 0.5, icon: 'globe' }
+    ]},
+    { id: 'golem', name: 'Санта', img: 'ncase2', price: 25, rCls: 'r-rare', badge: 'РЕДКИЙ', bCol: '#60a5fa', drops: [
       { name: 'Леденец (10 ⭐)', val: 10, col: '#94a3b8', rName: 'Обычный', w: 54, icon: 'candy' },
       { name: 'Плюшевый Мишка (15 ⭐)', val: 15, col: '#3b82f6', rName: 'Редкий', w: 28, icon: 'bear' },
       { name: 'Снежный Шар (25 ⭐)', val: 25, col: '#a855f7', rName: 'Эпик', w: 14, icon: 'globe' },
       { name: 'Букет Роз (50 ⭐)', val: 50, col: '#ef4444', rName: 'Мифик', w: 3.3, icon: 'rose' },
       { name: 'Хрустальный Фонарь (100 ⭐)', val: 100, col: '#eab308', rName: 'Легендарный', w: 0.7, icon: 'lantern' }
     ]},
-    { id: 'elf', name: 'Эльфийка Леса', img: 'case3', price: 50, rCls: 'r-epic', badge: 'ЭПИК', bCol: '#c084fc', drops: [
+    { id: 'elf', name: 'Фура Колы', img: 'ncase3', price: 50, rCls: 'r-epic', badge: 'ЭПИК', bCol: '#c084fc', drops: [
       { name: 'Снежный Шар (20 ⭐)', val: 20, col: '#94a3b8', rName: 'Обычный', w: 54, icon: 'globe' },
       { name: 'Букет Роз (35 ⭐)', val: 35, col: '#3b82f6', rName: 'Редкий', w: 28, icon: 'rose' },
       { name: 'Сердце Любви (50 ⭐)', val: 50, col: '#a855f7', rName: 'Эпик', w: 15, icon: 'heart' },
       { name: 'Хрустальный Фонарь (100 ⭐)', val: 100, col: '#ef4444', rName: 'Мифик', w: 2.5, icon: 'lantern' },
       { name: 'NFT Кольцо Снега (150 ⭐)', val: 150, col: '#eab308', rName: 'Аркана NFT', w: 0.5, icon: 'ring' }
     ]},
-    { id: 'capricorn', name: 'Огненный Козерог', img: 'case4', price: 100, rCls: 'r-mythic', badge: 'МИФИК', bCol: '#f472b6', drops: [
+    { id: 'capricorn', name: 'Беспредел', img: 'ncase4', price: 100, rCls: 'r-mythic', badge: 'МИФИК', bCol: '#f472b6', drops: [
       { name: 'Букет Роз (45 ⭐)', val: 45, col: '#94a3b8', rName: 'Обычный', w: 55, icon: 'rose' },
       { name: 'Сердце Любви (70 ⭐)', val: 70, col: '#3b82f6', rName: 'Редкий', w: 28, icon: 'heart' },
       { name: 'Хрустальный Фонарь (100 ⭐)', val: 100, col: '#a855f7', rName: 'Эпик', w: 14.4, icon: 'lantern' },
       { name: 'NFT Кольцо Снега (150 ⭐)', val: 150, col: '#ef4444', rName: 'Легендарный NFT', w: 2.2, icon: 'ring' },
       { name: 'NFT Звёздный Кристалл (250 ⭐)', val: 250, col: '#eab308', rName: 'Аркана NFT', w: 0.4, icon: 'crystal' }
     ]},
-    { id: 'blizzard', name: 'Повелитель Вьюги', img: 'case5', price: 200, rCls: 'r-mythic', badge: 'МИФИК+', bCol: '#34d399', drops: [
+    { id: 'blizzard', name: 'Гринч', img: 'ncase5', price: 200, rCls: 'r-mythic', badge: 'МИФИК+', bCol: '#34d399', drops: [
       { name: 'Хрустальный Фонарь (85 ⭐)', val: 85, col: '#94a3b8', rName: 'Обычный', w: 55, icon: 'lantern' },
       { name: 'NFT Кольцо Снега (150 ⭐)', val: 150, col: '#3b82f6', rName: 'Редкий NFT', w: 28, icon: 'ring' },
       { name: 'NFT Звёздный Кристалл (220 ⭐)', val: 220, col: '#a855f7', rName: 'Эпик NFT', w: 14.9, icon: 'crystal' },
       { name: 'NFT Сердце Огня (300 ⭐)', val: 300, col: '#ef4444', rName: 'Легендарный NFT', w: 1.8, icon: 'fireHeart' },
       { name: 'NFT Осколок Астрала (400 ⭐)', val: 400, col: '#eab308', rName: 'Аркана NFT', w: 0.3, icon: 'shard' }
     ]},
-    { id: 'king', name: 'Добрый Санта', img: 'case6', price: 350, rCls: 'r-legend', badge: 'ЛЕГЕНДАРНЫЙ', bCol: '#f87171', drops: [
+    { id: 'king', name: 'Снегурочка', img: 'ncase6', price: 350, rCls: 'r-legend', badge: 'ЛЕГЕНДАРНЫЙ', bCol: '#f87171', drops: [
       { name: 'NFT Кольцо Огня (150 ⭐)', val: 150, col: '#94a3b8', rName: 'Обычный NFT', w: 55, icon: 'ring' },
       { name: 'NFT Звёздный Кристалл (230 ⭐)', val: 230, col: '#3b82f6', rName: 'Редкий NFT', w: 28, icon: 'crystal' },
       { name: 'NFT Сердце Огня (350 ⭐)', val: 350, col: '#a855f7', rName: 'Эпик NFT', w: 15.25, icon: 'fireHeart' },
       { name: 'NFT Осколок Астрала (450 ⭐)', val: 450, col: '#ef4444', rName: 'Легендарный NFT', w: 1.5, icon: 'shard' },
       { name: 'NFT Ледяной Феникс (550 ⭐)', val: 550, col: '#eab308', rName: 'Аркана NFT', w: 0.25, icon: 'phoenix' }
     ]},
-    { id: 'krampus', name: 'Демон Крампус', img: 'case7', price: 500, rCls: 'r-arcana', badge: 'АРКАНА', bCol: '#fbbf24', drops: [
+    { id: 'krampus', name: 'Коза 2027', img: 'ncase7', price: 500, rCls: 'r-arcana', badge: 'АРКАНА', bCol: '#fbbf24', drops: [
       { name: 'NFT Звёздный Кристалл (200 ⭐)', val: 200, col: '#3b82f6', rName: 'Редкий NFT', w: 55, icon: 'crystal' },
       { name: 'NFT Сердце Огня (320 ⭐)', val: 320, col: '#a855f7', rName: 'Эпик NFT', w: 28, icon: 'fireHeart' },
       { name: 'NFT Осколок Астрала (500 ⭐)', val: 500, col: '#ec4899', rName: 'Мифик NFT', w: 15.6, icon: 'shard' },
       { name: 'NFT Ледяной Феникс (550 ⭐)', val: 550, col: '#ef4444', rName: 'Легендарный NFT', w: 1.2, icon: 'phoenix' },
       { name: 'NFT Золотой Дракон (650 ⭐)', val: 650, col: '#eab308', rName: 'Аркана NFT', w: 0.2, icon: 'dragon' }
+    ]},
+    { id: 'ginger', name: 'Пряня 2027', img: 'ncase8', price: 1000, rCls: 'r-arcana', badge: 'ИММОРТАЛ', bCol: '#fbbf24', drops: [
+      { name: 'NFT Осколок Астрала (450 ⭐)', val: 450, col: '#3b82f6', rName: 'Редкий NFT', w: 55, icon: 'shard' },
+      { name: 'NFT Ледяной Феникс (700 ⭐)', val: 700, col: '#a855f7', rName: 'Эпик NFT', w: 28, icon: 'phoenix' },
+      { name: 'NFT Золотой Дракон (1000 ⭐)', val: 1000, col: '#ec4899', rName: 'Мифик NFT', w: 15.5, icon: 'dragon' },
+      { name: 'NFT Корона Императора (1350 ⭐)', val: 1350, col: '#ef4444', rName: 'Легендарный NFT', w: 1.3, icon: 'crown' },
+      { name: 'NFT Звезда Абсолюта (1800 ⭐)', val: 1800, col: '#eab308', rName: 'Абсолют NFT', w: 0.2, icon: 'star' }
     ]}
   ];
 
@@ -321,8 +345,8 @@
     { label: '+2 ⭐', color: '#4338ca', w: 17, type: 'stars', val: 2 },
     { label: '+3 ⭐', color: '#7e22ce', w: 9, type: 'stars', val: 3 },
     { label: '+5 ⭐', color: '#be185d', w: 4.5, type: 'stars', val: 5 },
-    { label: 'ГОЛЕМ', color: '#047857', w: 2.2, type: 'ticket', val: 'golem' },
-    { label: 'ЭЛЬФ', color: '#b45309', w: 1.0, type: 'ticket', val: 'elf' },
+    { label: 'САНТА', color: '#047857', w: 2.2, type: 'ticket', val: 'golem' },
+    { label: 'КОЛА', color: '#b45309', w: 1.0, type: 'ticket', val: 'elf' },
     { label: '+25 ⭐', color: '#dc2626', w: 0.3, type: 'stars', val: 25 }
   ];
 
@@ -382,6 +406,12 @@
     return [Math.floor(s / 3600), Math.floor((s % 3600) / 60), s % 60].map(n => String(n).padStart(2, '0')).join(':');
   };
 
+  const SECTIONS = [
+    { idx: 0, title: '🎁 Бесплатные и стартовые', tag: '0 — 25 ⭐', col: '#4ade80' },
+    { idx: 3, title: '🔥 Классические кейсы', tag: '50 — 200 ⭐', col: '#38bdf8' },
+    { idx: 6, title: '👑 VIP и Аркана кейсы', tag: '350 — 1000 ⭐', col: '#fbbf24' }
+  ];
+
   function renderAll() {
     document.getElementById('balVal').textContent = state.bal;
     const badge = document.getElementById('invBadge');
@@ -394,6 +424,14 @@
     const cg = document.getElementById('casesGrid');
     cg.innerHTML = '';
     CASES.forEach((c, i) => {
+      const sec = SECTIONS.find(s => s.idx === i);
+      if (sec) {
+        const div = document.createElement('div');
+        div.style.cssText = 'grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;background:rgba(15,23,42,0.88);border:1px solid ' + sec.col + ';border-radius:12px;padding:8px 12px;margin-top:' + (i === 0 ? '0' : '8px');
+        div.innerHTML = '<span style="font-size:12px;font-weight:900;color:#fff;text-transform:uppercase">' + sec.title + '</span><span style="font-size:11px;font-weight:900;color:' + sec.col + '">' + sec.tag + '</span>';
+        cg.appendChild(div);
+      }
+
       const tix = state.tickets[c.id] || 0;
       const l = c.id === 'free' ? leftMs(state.lastFreeTs) : 0;
       let prTxt = c.price + ' ⭐', isFree = false;
@@ -403,7 +441,7 @@
       const card = document.createElement('div');
       card.className = 'case-card ' + c.rCls;
       card.onclick = () => openCase(i);
-      const pic = imgCache[i] ? ('<img src="' + imgCache[i] + '" style="width:118px;height:92px;object-fit:cover;border-radius:10px">') : '🎁';
+      const pic = imgCache[i] ? ('<img src="' + imgCache[i] + '" style="width:118px;height:92px;object-fit:cover;border-radius:10px;box-shadow:0 4px 12px rgba(0,0,0,0.65)">') : '🎁';
       card.innerHTML = '<div class="case-badge" style="color:' + c.bCol + '">' + (tix > 0 ? 'GIFT' : c.badge) + '</div><div class="case-art">' + pic + '</div><div class="case-name">' + c.name + '</div><div class="' + (isFree ? 'case-price free' : 'case-price') + '">' + prTxt + '</div>';
       cg.appendChild(card);
     });
@@ -525,7 +563,6 @@
     const code = 'GIFT-' + it.val + 'ST-' + Math.floor(1000 + Math.random() * 9000);
     if (confirm('Вывести «' + it.name + '»?')) { state.inv.splice(idx, 1); saveState(); renderAll(); prompt('Отправь этот чек админу @Maksyuga:', code); }
   }
-
   window.generateCustomPromo = () => {
     const amt = Math.floor(Number(document.getElementById('genStarsAmt').value || 0));
     if (!amt || amt < 1) { alert('Введи число от 1!'); return; }
@@ -593,276 +630,6 @@
   renderAll();
 })();
 </script>
-  <script>
-(function upgradeAwesomeNewYearSplash() {
-  const sp = document.getElementById('splashScreen');
-  if (!sp || sp.dataset.nyDone) return;
-  sp.dataset.nyDone = '1';
-
-  sp.style.background = 'radial-gradient(circle at 50% 20%, #1e40af 0%, #0f172a 55%, #030712 100%)';
-  sp.style.overflow = 'hidden';
-
-  // Если загрузишь в репозиторий свою картинку bg.jpg или bg.png — она автоматически станет фоном!
-  ['bg.jpg', 'bg.jpeg', 'bg.png', 'bg.webp'].forEach(src => {
-    const img = new Image();
-    img.onload = () => {
-      sp.style.background = 'linear-gradient(180deg, rgba(5,8,17,0.35), rgba(5,8,17,0.85)), url("' + src + '") center/cover no-repeat';
-    };
-    img.src = src;
-  });
-
-  // Анимированный снегопад на фоне заставки
-  for (let i = 0; i < 28; i++) {
-    const f = document.createElement('div');
-    f.textContent = i % 3 === 0 ? '✦' : '❄';
-    f.style.cssText = 'position:absolute;top:-20px;left:' + (Math.random() * 100) + '%;color:rgba(255,255,255,' + (0.35 + Math.random() * 0.5) + ');font-size:' + (10 + Math.random() * 12) + 'px;pointer-events:none;animation:nyFall ' + (4 + Math.random() * 6) + 's linear ' + (-Math.random() * 6) + 's infinite';
-    sp.appendChild(f);
-  }
-  const st = document.createElement('style');
-  st.textContent = '@keyframes nyFall{0%{transform:translateY(-20px) rotate(0deg)}100%{transform:translateY(105vh) rotate(360deg)}}';
-  document.head.appendChild(st);
-
-  // Заменяем смайл 🎄 на богатую новогоднюю сцену с ёлкой, кейсом, звёздами и подарками
-  const emojiBox = sp.firstElementChild;
-  if (emojiBox) {
-    emojiBox.innerHTML =
-      '<svg viewBox="0 0 320 200" width="300" height="188" style="filter:drop-shadow(0 12px 24px rgba(251,191,36,0.35))">' +
-        '<defs>' +
-          '<radialGradient id="sGlow" cx="50%" cy="45%" r="50%"><stop offset="0%" stop-color="#fde047" stop-opacity="0.45"/><stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/></radialGradient>' +
-          '<linearGradient id="tGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#34d399"/><stop offset="100%" stop-color="#065f46"/></linearGradient>' +
-        '</defs>' +
-        '<circle cx="160" cy="95" r="90" fill="url(#sGlow)"/>' +
-        '<path d="M10,180 Q95,158 160,174 Q225,158 310,180 L310,200 L10,200 Z" fill="#e2e8f0" opacity="0.92"/>' +
-        // Пышная ёлка
-        '<polygon points="160,24 118,76 202,76" fill="url(#tGrad)" stroke="#a7f3d0" stroke-width="1.5"/>' +
-        '<polygon points="160,52 104,114 216,114" fill="url(#tGrad)" stroke="#a7f3d0" stroke-width="1.5"/>' +
-        '<polygon points="160,82 88,156 232,156" fill="url(#tGrad)" stroke="#a7f3d0" stroke-width="1.5"/>' +
-        '<rect x="149" y="156" width="22" height="18" rx="3" fill="#78350f"/>' +
-        // Звезда на макушке
-        '<polygon points="160,6 165,17 177,19 168,27 171,39 160,33 149,39 152,27 143,19 155,17" fill="#fde047"/>' +
-        // Гирлянды и шары
-        '<circle cx="144" cy="64" r="4.5" fill="#ef4444"/><circle cx="176" cy="68" r="4.5" fill="#38bdf8"/>' +
-        '<circle cx="132" cy="100" r="5" fill="#fbbf24"/><circle cx="186" cy="98" r="5" fill="#ec4899"/>' +
-        '<circle cx="120" cy="138" r="5.5" fill="#38bdf8"/><circle cx="160" cy="132" r="5.5" fill="#ef4444"/><circle cx="198" cy="140" r="5.5" fill="#fde047"/>' +
-        // Золотой 3D-кейс слева под ёлкой
-        '<rect x="46" y="142" width="56" height="40" rx="8" fill="#1e293b" stroke="#fbbf24" stroke-width="2.5"/>' +
-        '<rect x="46" y="155" width="56" height="6" fill="#fbbf24"/>' +
-        '<rect x="68" y="150" width="12" height="16" rx="3" fill="#fde047" stroke="#b45309" stroke-width="1.5"/>' +
-        // Подарки справа под ёлкой
-        '<rect x="218" y="148" width="34" height="30" rx="5" fill="#e11d48" stroke="#fecdd3" stroke-width="1.8"/><rect x="232" y="148" width="6" height="30" fill="#fde047"/>' +
-        '<rect x="256" y="156" width="26" height="24" rx="4" fill="#2563eb" stroke="#bfdbfe" stroke-width="1.5"/><rect x="267" y="156" width="4" height="24" fill="#fbbf24"/>' +
-        // Парящие звёзды вокруг
-        '<polygon points="62,48 65,55 73,56 67,61 69,69 62,65 55,69 57,61 51,56 59,55" fill="#fbbf24"/>' +
-        '<polygon points="258,42 261,49 269,50 263,55 265,63 258,59 251,63 253,55 247,50 255,49" fill="#fde047"/>' +
-        '<polygon points="274,98 276,103 282,104 277,108 279,114 274,110 269,114 271,108 266,104 272,103" fill="#38bdf8"/>' +
-      '</svg>';
-  }
-})();
-</script>
-  <script>
-(function applyStandoffStyleCases() {
-  if (window.__standoffCasesApplied) return;
-  window.__standoffCasesApplied = true;
-
-  const NEW_NAMES = [
-    'Бомж 24ч',
-    'Санта',
-    'Фура Колы',
-    'Беспредел',
-    'Гринч',
-    'Снегурочка',
-    'Коза 2027'
-  ];
-
-  const exts = ['.jpg', '.jpeg', '.png', '.webp'];
-  const cached = {};
-
-  for (let i = 0; i < 7; i++) {
-    let idx = 0;
-    const im = new Image();
-    function tryNext() {
-      if (idx >= exts.length) return;
-      const url = 'ncase' + (i + 1) + exts[idx++];
-      im.onload = () => { cached[i] = url; syncCards(); };
-      im.onerror = tryNext;
-      im.src = url;
-    }
-    tryNext();
-  }
-
-  function syncCards() {
-    document.querySelectorAll('#casesGrid .case-card').forEach((card, i) => {
-      const nm = card.querySelector('.case-name');
-      if (nm && NEW_NAMES[i] && nm.textContent !== NEW_NAMES[i]) {
-        nm.textContent = NEW_NAMES[i];
-      }
-      const art = card.querySelector('.case-art');
-      const url = cached[i];
-      if (art && url) {
-        const img = art.querySelector('img');
-        if (!img || img.getAttribute('src') !== url) {
-          art.innerHTML = '<img src="' + url + '" style="width:118px;height:92px;object-fit:cover;border-radius:10px;box-shadow:0 4px 12px rgba(0,0,0,0.65)">';
-        }
-      }
-    });
-
-    document.querySelectorAll('#adminTicketsGrid button').forEach((btn, i) => {
-      if (NEW_NAMES[i + 1]) {
-        const t = '+1 ' + NEW_NAMES[i + 1];
-        if (btn.textContent !== t) btn.textContent = t;
-      }
-    });
-  }
-
-  document.addEventListener('click', e => {
-    const card = e.target && e.target.closest('#casesGrid .case-card');
-    if (card) {
-      const idx = Array.from(card.parentElement.children).indexOf(card);
-      if (NEW_NAMES[idx]) {
-        setTimeout(() => {
-          const mt = document.getElementById('modalCaseTitle');
-          if (mt) mt.textContent = NEW_NAMES[idx].toUpperCase();
-        }, 10);
-      }
-    }
-  }, true);
-
-  const grid = document.getElementById('casesGrid');
-  if (grid && window.MutationObserver) {
-    new MutationObserver(syncCards).observe(grid, { childList: true });
-  }
-  const adm = document.getElementById('adminTicketsGrid');
-  if (adm && window.MutationObserver) {
-    new MutationObserver(syncCards).observe(adm, { childList: true });
-  }
-  setTimeout(syncCards, 80);
-})();
-</script>
-  <script>
-(function groupCasesAndFixJpeg() {
-  if (window.__sectionsGrouped) return;
-  window.__sectionsGrouped = true;
-
-  const SECTIONS = [
-    { afterIdx: 0, title: '🎁 Бесплатные и стартовые', tag: '0 — 25 ⭐', color: '#4ade80' },
-    { afterIdx: 3, title: '🔥 Классические кейсы', tag: '50 — 200 ⭐', color: '#38bdf8' },
-    { afterIdx: 6, title: '👑 VIP и Аркана кейсы', tag: '350 — 1000 ⭐', color: '#fbbf24' }
-  ];
-
-  // Надёжная загрузка ncase8 и ncase9 в любом формате (.jpg, .jpeg, .png, .webp)
-  function fixAnyExt(imgEl, baseName) {
-    if (!imgEl || imgEl.dataset.extChecked) return;
-    imgEl.dataset.extChecked = '1';
-    const exts = ['.jpg', '.jpeg', '.png', '.webp'];
-    let idx = 0;
-    const tester = new Image();
-    function tryNext() {
-      if (idx >= exts.length) return;
-      const url = baseName + exts[idx++];
-      tester.onload = () => { imgEl.src = url; };
-      tester.onerror = tryNext;
-      tester.src = url;
-    }
-    tryNext();
-  }
-
-  function applySections() {
-    const pImg = document.querySelector('#popperCaseCard img');
-    if (pImg) fixAnyExt(pImg, 'ncase9');
-    const gImg = document.querySelector('#gingerCaseCard img');
-    if (gImg) fixAnyExt(gImg, 'ncase8');
-
-    const cg = document.getElementById('casesGrid');
-    if (!cg) return;
-
-    const cards = Array.from(cg.querySelectorAll('.case-card'));
-    if (cards.length < 9) return;
-    if (cg.querySelector('.sec-divider')) return;
-
-    const topTitle = cg.previousElementSibling;
-    if (topTitle && topTitle.classList.contains('sec-title')) {
-      topTitle.style.display = 'none';
-    }
-
-    SECTIONS.slice().reverse().forEach(sec => {
-      const targetCard = cards[sec.afterIdx];
-      if (!targetCard) return;
-
-      const div = document.createElement('div');
-      div.className = 'sec-divider';
-      div.style.cssText =
-        'grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; ' +
-        'background: rgba(15, 23, 42, 0.85); border: 1px solid ' + sec.color + '; ' +
-        'border-radius: 12px; padding: 8px 12px; margin-top: ' + (sec.afterIdx === 0 ? '0' : '8px') + ';';
-
-      div.innerHTML =
-        '<span style="font-size: 12px; font-weight: 900; color: #fff; text-transform: uppercase; letter-spacing: 0.5px;">' + sec.title + '</span>' +
-        '<span style="font-size: 11px; font-weight: 900; color: ' + sec.color + '; background: rgba(0,0,0,0.4); padding: 2px 8px; border-radius: 7px;">' + sec.tag + '</span>';
-
-      cg.insertBefore(div, targetCard);
-    });
-  }
-
-  setInterval(applySections, 350);
-  setTimeout(applySections, 150);
-})();
-</script>
-  <script>
-(function applySectionsAndJpegOnly() {
-  if (window.__sectionsOnlyDone) return;
-  window.__sectionsOnlyDone = true;
-
-  function fixExt(img, base) {
-    if (!img || img.dataset.ok) return;
-    img.dataset.ok = '1';
-    const exts = ['.jpg', '.jpeg', '.png', '.webp'];
-    let i = 0;
-    const t = new Image();
-    function next() {
-      if (i >= exts.length) return;
-      const u = base + exts[i++];
-      t.onload = () => { img.src = u; };
-      t.onerror = next;
-      t.src = u;
-    }
-    next();
-  }
-
-  const SECTIONS = [
-    { idx: 0, title: '🎁 Бесплатные и стартовые', tag: '0 — 25 ⭐', col: '#4ade80' },
-    { idx: 3, title: '🔥 Классические кейсы', tag: '50 — 200 ⭐', col: '#38bdf8' },
-    { idx: 6, title: '👑 VIP и Аркана кейсы', tag: '350 — 1000 ⭐', col: '#fbbf24' }
-  ];
-
-  function updateUI() {
-    fixExt(document.querySelector('#popperCaseCard img'), 'ncase9');
-    fixExt(document.querySelector('#gingerCaseCard img'), 'ncase8');
-
-    const cg = document.getElementById('casesGrid');
-    if (!cg) return;
-    const cards = Array.from(cg.querySelectorAll('.case-card'));
-    if (cards.length < 9 || cg.querySelector('.sec-divider')) return;
-
-    const top = cg.previousElementSibling;
-    if (top && top.classList.contains('sec-title')) top.style.display = 'none';
-
-    SECTIONS.slice().reverse().forEach(s => {
-      const target = cards[s.idx];
-      if (!target) return;
-      const div = document.createElement('div');
-      div.className = 'sec-divider';
-      div.style.cssText = 'grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;background:rgba(15,23,42,0.88);border:1px solid ' + s.col + ';border-radius:12px;padding:8px 12px;margin-top:' + (s.idx === 0 ? '0' : '8px');
-      div.innerHTML = '<span style="font-size:12px;font-weight:900;color:#fff;text-transform:uppercase">' + s.title + '</span><span style="font-size:11px;font-weight:900;color:' + s.col + '">' + s.tag + '</span>';
-      cg.insertBefore(div, target);
-    });
-  }
-
-  setInterval(updateUI, 350);
-  setTimeout(updateUI, 150);
-})();
-</script>
 </body>
 </html>
-
-
 
